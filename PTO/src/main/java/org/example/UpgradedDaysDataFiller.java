@@ -120,7 +120,7 @@ public class UpgradedDaysDataFiller { //заполнение файла Конт
                 deleteSummaryFiles();
                 synchronize(otoIikSheet);
             }
-//            EmailSenderMultipleRecipients.main(args); // рассылка "Контроль ПУ РРЭ"
+            EmailSenderMultipleRecipients.main(args); // рассылка "Контроль ПУ РРЭ"
 
 
         } catch (IOException ex) {
@@ -413,6 +413,11 @@ public class UpgradedDaysDataFiller { //заполнение файла Конт
         return changedRows.contains(iikId);
     }
 
+    /** Синхронизация строки по мапе, создаваемой из СВОДА ИИК
+     *
+     * @param key - id точки учёта
+     * @param row - строка точки учета
+     */
     private static void synchronizeRow(String key, Row row) {
         String[] values = synchroMap.get(key).split("_", -1);
         for (int i = 0; i < values.length; i++) {

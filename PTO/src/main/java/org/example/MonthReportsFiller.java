@@ -37,6 +37,8 @@ public class MonthReportsFiller {
     private static final String FAULT_REASON = "Причина неисправности";
     private static final String INFORMER_FIO = "ФИО информатора";
     private static final String IMPLEMENTOR_COMMENTS = "Комментарии от бригады или НТЭЛ";
+    private static final String MONTH_AD_AZ_TEMPLATE_XLSX = "d:\\Downloads\\пто\\month_reports\\templates\\month_ad_az_template.xlsx";
+    private static final String AD_AZ_PATH_PREFIX = "d:\\YandexDisk\\Отчеты ПТО АСКУЭ\\РРЭ\\" + PRESENT_YEAR + "\\" + PRESENT_MONTH_IN_RUSSIAN + "\\АД-АЗ\\";
 
     public static final Map<String, String> PERSONAL = Map.of(
             "ЭЭЛ-1", "Баяскин Д.Н._ведущий инженер-электрик ООО \"Проект №7\"_Щербак В.Н._начальник НТЭЛ-1",
@@ -59,110 +61,67 @@ public class MonthReportsFiller {
     private static final Map<String, String> echelonProductionDateByNumber = new HashMap<>();
     private static boolean isIReportDateSet = false;
 
+    private static final int YEAR = 2026;
+    private static final int MONTH = 9;
+    static int reportRows = 0;
+    private static CellStyle commonCellStyle;
+    private static XSSFSheet ofLogSheet;
+    private static XSSFSheet defectionDbSheet;
+    private static XSSFSheet iReportSheet;
+    private static int ofLogSheetInsertPosition = 7;
+    private static int iReportSheetInsertPosition = 10;
+
     public static void main(String[] args) throws IOException {
         // Путь к вашему шаблону
-        String templatePath = "d:\\Downloads\\пто\\month_reports\\templates\\month_report_template.xlsx";
-        String actsTemplatePath = "d:\\Downloads\\пто\\month_reports\\templates\\month_ad_az_template.xlsx";
+        String monthReportTemplatePath = "d:\\Downloads\\пто\\month_reports\\templates\\month_report_template.xlsx";
         String oZhDataPath = "d:\\YandexDisk\\ПТО РРЭ РЖД\\План ОТО\\ОЖ.xlsx";
         String dbDefectionPath = "d:\\YandexDisk\\ПТО РРЭ РЖД\\ДЕФЕКТАЦИЯ\\БД-Дефектация.xlsx";
         String outputDbDefectionPath = "d:\\YandexDisk\\ПТО РРЭ РЖД\\ДЕФЕКТАЦИЯ\\БД-Дефектация2.xlsx";
         String productRangePath = "d:\\YandexDisk\\ПТО РРЭ РЖД\\ДЕФЕКТАЦИЯ\\Номенклатура KNUM(EM).xlsx";
-        String adAzPathPrefix = "d:\\YandexDisk\\Отчеты ПТО АСКУЭ\\РРЭ\\" + PRESENT_YEAR + "\\" + PRESENT_MONTH_IN_RUSSIAN + "\\АД-АЗ\\";
+        String adAzPathPrefix = "d:\\YandexDisk\\Отчеты ПТО АСКУЭ\\РРЭ\\" + PRESENT_YEAR + "\\" + PRESENT_MONTH_IN_RUSSIAN.toLowerCase() + "\\АД-АЗ\\";
         // Путь для сохранения нового файла
-        String outputFilePathOFlog = "d:\\Downloads\\пто\\month_reports\\filled_operational_failure_log.xlsx";
+        String outputFilePathOFlog = "d:\\Downloads\\пто\\month_reports\\" + PRESENT_MONTH_IN_RUSSIAN + "\\filled_operational_failure_log.xlsx";
 //        String outputFilePathOfogIr = "d:\\Downloads\\filled_inspection_report.xlsx";
         String outputFilePathAdAz = adAzPathPrefix + /*adAzFileName +*/ ".xlsx";
         String pdfFilePathOFlog = "d:\\Downloads\\пто\\month_reports\\templates\\ОФОЖ.pdf";       // Результирующий файл PDF
         String pdfFilePathIReport = "d:\\Downloads\\пто\\month_reports\\templates\\Акт осмотра.pdf";       // Результирующий файл PDF
-        int reportRows = 0;
-        int ofLogSheetInsertPosition = 7;
-        int iReportSheetInsertPosition = 10;
 
 
         fillEchelonProductionDateByNumber(productRangePath);
+//        int reportRows = 0;
 
         // Открываем файл-шаблон
-        try (FileInputStream templateFis = new FileInputStream(templatePath);
-             XSSFWorkbook templateWorkbook = new XSSFWorkbook(templateFis)) {
+        try (FileInputStream monthReportFis = new FileInputStream(monthReportTemplatePath);
+             XSSFWorkbook monthReportWorkbook = new XSSFWorkbook(monthReportFis)) {
             try (FileInputStream dataFis = new FileInputStream(oZhDataPath);
                  XSSFWorkbook dataWorkbook = new XSSFWorkbook(dataFis)) {
-                try (FileInputStream dbDefection = new FileInputStream(dbDefectionPath);
-                     XSSFWorkbook dbDefectionWorkbook = new XSSFWorkbook(dbDefection)) {
+                try (FileInputStream dbDefectionFis = new FileInputStream(dbDefectionPath);
+                     XSSFWorkbook dbDefectionWorkbook = new XSSFWorkbook(dbDefectionFis)) {
 
                     // Получаем нужный лист книги
-                    XSSFSheet ofLogSheet = templateWorkbook.getSheet("ОФОЖ");
-                    XSSFSheet iReportSheet = templateWorkbook.getSheet("Акт осмотра ИИК-ИВКЭ");
-                    XSSFSheet dataSheet = dataWorkbook.getSheet("ОЖ");
-                    XSSFSheet defectionDbSheet = dbDefectionWorkbook.getSheet("БД");
-                    CellStyle commonCellStyle = createCommonCellStyle(ofLogSheet);
+                    XSSFSheet dataSheetRre = dataWorkbook.getSheet("РРЭ");
+                    XSSFSheet dataSheetOre = dataWorkbook.getSheet("ОРЭ");
+                    iReportSheet = monthReportWorkbook.getSheet("Акт осмотра ИИК-ИВКЭ");
+                    ofLogSheet = monthReportWorkbook.getSheet("ОФОЖ");
+                    defectionDbSheet = dbDefectionWorkbook.getSheet("БД");
+                    commonCellStyle = createCommonCellStyle(ofLogSheet);
 
-                    int dateColIndex = findColumnIndex(dataSheet, DATE_COLUMN, 0);
-                    int reasonColIndex = findColumnIndex(dataSheet, FAULT_REASON, 0);
+
                     LocalDate localDate;
                     //Задаем месяц отчета в ручную
-                    int year = 2026;
-                    int month = 10;
-                    for (Row row : dataSheet) {
-                        Cell dateCell = row.getCell(dateColIndex);
-                        Cell faultReasonCell = row.getCell(reasonColIndex);
 
-                        // Проверяем, является ли ячейка датой
-                        if (dateCell != null && dateCell.getCellType() == CellType.NUMERIC && DateUtil.isCellDateFormatted(dateCell)) {
-                            // Получаем значение даты
-//                            Date cellDate = dateCell.getDateCellValue();
-//                            LocalDate localDate = cellDate.toInstant()
-//                                    .atZone(ZoneId.systemDefault())
-//                                    .toLocalDate();
-                            localDate = dateCell.getLocalDateTimeCellValue().toLocalDate();
-
-
-//                        int year = LocalDate.now().getYear();
-//                        int month = LocalDate.now().getMonthValue();
-
-
-                            int eventYear = localDate.getYear();
-                            int eventMonth = localDate.getMonthValue();
-
-                            if (month == eventMonth && year == eventYear) {
-                                if (!isIReportDateSet) setIReportDate(iReportSheet, localDate);
-//                            logger.info("Содержание строки №{}, {}", row.getRowNum(), faultReasonCell.getStringCellValue());
-                                reportRows++;
-                                // Копируем строку в целевой лист
-                                if (faultReasonCell != null && faultReasonCell.getCellType() == CellType.STRING && !faultReasonCell.getStringCellValue().trim().isEmpty()) {
-
-                                    String faultReason = faultReasonCell.getStringCellValue().trim()
-                                            .replace("\u00A0", "")
-                                            .replaceAll("\\s+", " "); // Убираем неразрывные пробелы и лишние пробелы
-                                    if (!faultReason.contains("Уточнение реквизитов ТУ (подана заявка на корректировку НСИ)")) {
-                                        copyRowsData(row, ofLogSheet, ofLogSheetInsertPosition++, commonCellStyle, true);
-                                    } else {
-                                        copyRowsData(row, iReportSheet, iReportSheetInsertPosition++, commonCellStyle, false);
-                                    }
-
-                                    String reasonLower = faultReason.toLowerCase();
-
-                                    if (reasonLower.contains("заменили")
-                                            || reasonLower.contains("заменен")
-                                            || reasonLower.contains("заменён")) {
-                                        String dbDefectionRowDataString = createDbDefectionRowDataString(row, localDate, faultReason);
-                                        fillBdDefection(dbDefectionRowDataString, defectionDbSheet);        // заполнение БД дефектации
-                                        createDefectionAct(dbDefectionRowDataString, actsTemplatePath); // создание актов дефектации
-                                    }
-                                }
-                            }
-                        }
-                    }
+                    reportsFilling(dataSheetRre);
+                    reportsFilling(dataSheetOre);
 
                     // Сохраняем новый файл
                     try (FileOutputStream fos = new FileOutputStream(outputFilePathOFlog)) {
-                        templateWorkbook.write(fos);
+                        monthReportWorkbook.write(fos);
                     }
                     try (FileOutputStream fos2 = new FileOutputStream(outputDbDefectionPath)) {
                         dbDefectionWorkbook.write(fos2);
                     }
                     System.out.println("Данные успешно добавлены и сохранены в файл: " + outputFilePathOFlog);
                     System.out.println("Данные успешно добавлены и сохранены в файл: " + outputDbDefectionPath);
-
 
 //                PdfWriter pdfWriter1 = new PdfWriter(pdfFilePathOFlog);
 //                PdfWriter pdfWriter2 = new PdfWriter(pdfFilePathIReport);
@@ -172,7 +131,7 @@ public class MonthReportsFiller {
 //TODO: доделать преобразование в pdf
                     // Создаем таблицу PDF
 // Берем первый лист из Excel
-                    int numberOfColumns = ofLogSheet.getRow(0).getLastCellNum();
+//                  int numberOfColumns = ofLogSheet.getRow(0).getLastCellNum();
 
 //                Table table = new Table(numberOfColumns);
 //                XSSFTable table = new XSSFTable (numberOfColumns);
@@ -182,8 +141,7 @@ public class MonthReportsFiller {
 
 //                    System.out.println("Excel файл успешно преобразован в PDF: " + pdfFilePathOFlog);
 
-
-                    templateWorkbook.close(); // Закрываем Workbook
+                    monthReportWorkbook.close(); // Закрываем Workbook
                 } catch (IOException e) {
                     logger.error("Ошибка при работе с данными файла: {}", e.getMessage());
                     e.printStackTrace();
@@ -203,58 +161,85 @@ public class MonthReportsFiller {
         logger.info("Совпавших строк в отчете {}:", reportRows);
     }
 
-//    private static void someMethod(XSSFSheet dataSheet, int year, int month) {
-//        int dateColIndex = findColumnIndex(dataSheet, DATE_COLUMN, 0);
-//        int reasonColIndex = findColumnIndex(dataSheet, FAULT_REASON, 0);
-//        LocalDate localDate;
-//        for (Row row : dataSheet) {
-//            Cell dateCell = row.getCell(dateColIndex);
-//            Cell faultReasonCell = row.getCell(reasonColIndex);
-//            if (dateCell != null && dateCell.getCellType() == CellType.NUMERIC && DateUtil.isCellDateFormatted(dateCell)) {
-//                localDate = dateCell.getLocalDateTimeCellValue().toLocalDate();
-//                int eventYear = localDate.getYear();
-//                int eventMonth = localDate.getMonthValue();
-//                if (month == eventMonth && year == eventYear) {
-//                    if (!isIReportDateSet) setIReportDate(iReportSheet, localDate);
-////                            logger.info("Содержание строки №{}, {}", row.getRowNum(), faultReasonCell.getStringCellValue());
-//                    reportRows++;
-//                    // Копируем строку в целевой лист
-//                    if (faultReasonCell != null && faultReasonCell.getCellType() == CellType.STRING && !faultReasonCell.getStringCellValue().trim().isEmpty()) {
-//
-//
-//                        String faultReason = faultReasonCell.getStringCellValue().trim()
-//                                .replace("\u00A0", "")
-//                                .replaceAll("\\s+", " "); // Убираем неразрывные пробелы и лишние пробелы
-//                        if (!faultReason.contains("Уточнение реквизитов ТУ (подана заявка на корректировку НСИ)")) {
-//                            copyRowsData(row, ofLogSheet, ofLogSheetInsertPosition++, commonCellStyle, true);
-//                        } else {
-//                            copyRowsData(row, iReportSheet, iReportSheetInsertPosition++, commonCellStyle, false);
-//                        }
-//
-//                        String reasonLower = faultReason.toLowerCase();
-//
-//                        if (reasonLower.contains("заменили")
-//                                || reasonLower.contains("заменен")
-//                                || reasonLower.contains("заменён")) {
-//                            String dbDefectionRowDataString = createDbDefectionRowDataString(row, localDate, faultReason);
-//                            fillBdDefection(dbDefectionRowDataString, defectionDbSheet);
-//                            createDefectionAct(dbDefectionRowDataString, actsTemplatePath);
-//                        }
-//                    }
-//                }
-//            }
-//        }
-//    }
+    private static void reportsFilling(XSSFSheet dataSheet) {
+        int dateColIndex = findColumnIndex(dataSheet, DATE_COLUMN, 0);
+        int reasonColIndex = findColumnIndex(dataSheet, FAULT_REASON, 0);
+        for (Row row : dataSheet) {
+            Cell dateCell = row.getCell(dateColIndex);
+            Cell faultReasonCell = row.getCell(reasonColIndex);
 
-    private static void createDefectionAct(String defectionDbRowData, String actsTemplatePath) {
-        String adAzPathPrefix = "d:\\YandexDisk\\Отчеты ПТО АСКУЭ\\РРЭ\\" + PRESENT_YEAR + "\\" + PRESENT_MONTH_IN_RUSSIAN + "\\АД-АЗ\\";
 
-        try (FileInputStream templateFis = new FileInputStream(actsTemplatePath);
+            // Проверяем, является ли ячейка датой
+            if (dateCell != null && dateCell.getCellType() == CellType.NUMERIC && DateUtil.isCellDateFormatted(dateCell)) {
+                // Получаем значение даты
+//                            Date cellDate = dateCell.getDateCellValue();
+//                            LocalDate localDate = cellDate.toInstant()
+//                                    .atZone(ZoneId.systemDefault())
+//                                    .toLocalDate();
+                LocalDate localDate = dateCell.getLocalDateTimeCellValue().toLocalDate();
+
+
+                int eventYear = localDate.getYear();
+                int eventMonth = localDate.getMonthValue();
+
+                if (MONTH == eventMonth && YEAR == eventYear) {
+
+
+                    // Копируем строку в целевой лист
+                    if (faultReasonCell != null && faultReasonCell.getCellType() == CellType.STRING && !faultReasonCell.getStringCellValue().trim().isEmpty()) {
+                        String faultReason = faultReasonCell.getStringCellValue().trim()
+                                .replace("\u00A0", "")
+                                .replaceAll("\\s+", " "); // Убираем неразрывные пробелы и лишние пробелы
+                        switch (dataSheet.getSheetName()) {
+                            case "ОРЭ" -> fillOreActs(faultReason, row);
+                            case "РРЭ" -> fillRreActs(faultReason, row, localDate);
+                            default -> throw new IllegalStateException("Unexpected value: " + dataSheet.getSheetName());
+                        }
+                        ;
+
+                        if (isEquipmentReplacement(faultReason))
+                            doChangingEquipmentProcedure(row, localDate, faultReason);
+                    }
+                }
+            }
+        }
+
+    }
+    private static boolean isEquipmentReplacement(String faultReason) {
+        return faultReason.toLowerCase(Locale.ROOT)
+                .contains("замен");
+    }
+    private static void fillRreActs(String faultReason, Row row, LocalDate localDate) {
+        if (!isIReportDateSet) setIReportDate(iReportSheet, localDate);
+//                            logger.info("Содержание строки №{}, {}", row.getRowNum(), faultReasonCell.getStringCellValue());
+        reportRows++;
+        if (!faultReason.contains("Уточнение реквизитов ТУ (подана заявка на корректировку НСИ)")) {
+            copyRowsData(row, ofLogSheet, ofLogSheetInsertPosition++, true);
+        } else {
+            copyRowsData(row, iReportSheet, iReportSheetInsertPosition++, false);
+        }
+    }
+
+    private static void fillOreActs(String faultReason, Row row) {
+        copyRowsData(row, ofLogSheet, ofLogSheetInsertPosition++, true);
+    }
+
+    private static void doChangingEquipmentProcedure(Row row, LocalDate localDate, String faultReason) {
+        String dbDefectionRowDataString = createDbDefectionRowDataString(row, localDate, faultReason);
+        fillBdDefection(dbDefectionRowDataString, defectionDbSheet);        // заполнение БД дефектации
+        createDefectionAct(dbDefectionRowDataString); // создание актов дефектации
+    }
+
+
+    private static void createDefectionAct(String defectionDbRowData) {
+
+
+        try (FileInputStream templateFis = new FileInputStream(MONTH_AD_AZ_TEMPLATE_XLSX);
              XSSFWorkbook actsTemplateWorkbook = new XSSFWorkbook(templateFis)) {
             Sheet actSheet = actsTemplateWorkbook.getSheet("АД-АЗ");
             String[] data = defectionDbRowData.split("_");
             String[] personalData = PERSONAL.get(data[25]).split("_");
-            String adAzPath = adAzPathPrefix + data[21] + " " + personalData[0] + ".xlsx";
+            String adAzPath = AD_AZ_PATH_PREFIX + data[21] + " " + personalData[0] + ".xlsx";
             actSheet.getRow(6).getCell(3).setCellValue(data[21]);
             actSheet.getRow(6).getCell(18).setCellValue(data[21]);
             actSheet.getRow(6).getCell(7).setCellValue(data[1]);
@@ -304,7 +289,7 @@ public class MonthReportsFiller {
             actSheet.getRow(39).getCell(4).setCellValue("/ " + personalData[2]); // Заказчик ФИО
             actSheet.getRow(39).getCell(19).setCellValue("/ " + personalData[2]); // Заказчик ФИО
 
-            checkOrCreateDir(adAzPathPrefix);
+            checkOrCreateDir(AD_AZ_PATH_PREFIX);
 
             try (FileOutputStream fos = new FileOutputStream(adAzPath)) {
                 actsTemplateWorkbook.write(fos);
@@ -473,10 +458,9 @@ public class MonthReportsFiller {
         isIReportDateSet = true;
     }
 
-    private static void copyRowsData(Row sourceRow, XSSFSheet sheet, int insertPosition, CellStyle style,
-                                     boolean ofog) {
+    private static void copyRowsData(Row sourceRow, XSSFSheet sheet, int insertPosition, boolean isOfog) {
         String[] dates;
-        if (ofog) {
+        if (isOfog) {
             dates = prepareOfogData(sourceRow);
         } else dates = prepareIRepData(sourceRow);
 
@@ -485,7 +469,7 @@ public class MonthReportsFiller {
         }
 
         Row targetRow = sheet.createRow(insertPosition);
-        writeRowData(targetRow, dates, style);
+        writeRowData(targetRow, dates);
     }
 
     private static String[] prepareIRepData(Row sourceRow) {
@@ -539,11 +523,13 @@ public class MonthReportsFiller {
         };
     }
 
-    private static void writeRowData(Row targetRow, String[] data, CellStyle style) {
+    private static void writeRowData(Row targetRow, String[] data) {
+
+
         for (int i = 0; i < data.length; i++) {
             Cell targetCell = targetRow.createCell(i);
             targetCell.setCellValue(data[i]);
-            targetCell.setCellStyle(style);
+            targetCell.setCellStyle(commonCellStyle);
             targetCell.getCellStyle().setWrapText(true);
         }
     }
