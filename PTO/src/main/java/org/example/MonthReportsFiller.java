@@ -11,6 +11,7 @@ import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.TemporalAdjusters;
 import java.util.*;
@@ -56,13 +57,12 @@ public class MonthReportsFiller {
     private static final Logger logger = LoggerFactory.getLogger(MonthReportsFiller.class);
 
     private static int iReportRows;
-    private static Integer actCounter = 0;
+    private static int actCounter = 0;
 
     private static final Map<String, String> echelonProductionDateByNumber = new HashMap<>();
     private static boolean isIReportDateSet = false;
 
-    private static final int YEAR = 2026;
-    private static final int MONTH = 9;
+    private static final YearMonth REPORT_PERIOD = YearMonth.of(2026, 10);
     static int reportRows = 0;
     private static CellStyle commonCellStyle;
     private static XSSFSheet ofLogSheet;
@@ -81,6 +81,7 @@ public class MonthReportsFiller {
         String adAzPathPrefix = "d:\\YandexDisk\\Отчеты ПТО АСКУЭ\\РРЭ\\" + PRESENT_YEAR + "\\" + PRESENT_MONTH_IN_RUSSIAN.toLowerCase() + "\\АД-АЗ\\";
         // Путь для сохранения нового файла
         String outputFilePathOFlog = "d:\\Downloads\\пто\\month_reports\\" + PRESENT_MONTH_IN_RUSSIAN + "\\filled_operational_failure_log.xlsx";
+        String outputFilePathOFlogOre = "d:\\Downloads\\пто\\month_reports\\" + PRESENT_MONTH_IN_RUSSIAN + "\\filled_operational_failure_log_Ore.xlsx";
 //        String outputFilePathOfogIr = "d:\\Downloads\\filled_inspection_report.xlsx";
         String outputFilePathAdAz = adAzPathPrefix + /*adAzFileName +*/ ".xlsx";
         String pdfFilePathOFlog = "d:\\Downloads\\пто\\month_reports\\templates\\ОФОЖ.pdf";       // Результирующий файл PDF
@@ -106,10 +107,6 @@ public class MonthReportsFiller {
                     defectionDbSheet = dbDefectionWorkbook.getSheet("БД");
                     commonCellStyle = createCommonCellStyle(ofLogSheet);
 
-
-                    LocalDate localDate;
-                    //Задаем месяц отчета в ручную
-
                     reportsFilling(dataSheetRre);
                     reportsFilling(dataSheetOre);
 
@@ -120,6 +117,11 @@ public class MonthReportsFiller {
                     try (FileOutputStream fos2 = new FileOutputStream(outputDbDefectionPath)) {
                         dbDefectionWorkbook.write(fos2);
                     }
+
+                    try (FileOutputStream fos2 = new FileOutputStream(outputFilePathOFlogOre)) {
+                        dbDefectionWorkbook.write(fos2);
+                    }
+                    System.out.println("Данные успешно добавлены и сохранены в файл: " + outputFilePathOFlogOre);
                     System.out.println("Данные успешно добавлены и сохранены в файл: " + outputFilePathOFlog);
                     System.out.println("Данные успешно добавлены и сохранены в файл: " + outputDbDefectionPath);
 
@@ -165,51 +167,62 @@ public class MonthReportsFiller {
         int dateColIndex = findColumnIndex(dataSheet, DATE_COLUMN, 0);
         int reasonColIndex = findColumnIndex(dataSheet, FAULT_REASON, 0);
         for (Row row : dataSheet) {
-            Cell dateCell = row.getCell(dateColIndex);
             Cell faultReasonCell = row.getCell(reasonColIndex);
 
 
             // Проверяем, является ли ячейка датой
-            if (dateCell != null && dateCell.getCellType() == CellType.NUMERIC && DateUtil.isCellDateFormatted(dateCell)) {
-                // Получаем значение даты
+            LocalDate localDate = readDate(row.getCell(dateColIndex));
+
+            // Получаем значение даты
 //                            Date cellDate = dateCell.getDateCellValue();
 //                            LocalDate localDate = cellDate.toInstant()
 //                                    .atZone(ZoneId.systemDefault())
 //                                    .toLocalDate();
-                LocalDate localDate = dateCell.getLocalDateTimeCellValue().toLocalDate();
 
 
-                int eventYear = localDate.getYear();
-                int eventMonth = localDate.getMonthValue();
-
-                if (MONTH == eventMonth && YEAR == eventYear) {
-
-
-                    // Копируем строку в целевой лист
-                    if (faultReasonCell != null && faultReasonCell.getCellType() == CellType.STRING && !faultReasonCell.getStringCellValue().trim().isEmpty()) {
-                        String faultReason = faultReasonCell.getStringCellValue().trim()
-                                .replace("\u00A0", "")
-                                .replaceAll("\\s+", " "); // Убираем неразрывные пробелы и лишние пробелы
-                        switch (dataSheet.getSheetName()) {
-                            case "ОРЭ" -> fillOreActs(faultReason, row);
-                            case "РРЭ" -> fillRreActs(faultReason, row, localDate);
-                            default -> throw new IllegalStateException("Unexpected value: " + dataSheet.getSheetName());
-                        }
-                        ;
-
-                        if (isEquipmentReplacement(faultReason))
-                            doChangingEquipmentProcedure(row, localDate, faultReason);
-                    }
+            if (!isReportDate(localDate))
+                continue;
+            // Копируем строку в целевой лист
+            if (faultReasonCell != null && faultReasonCell.getCellType() == CellType.STRING && !faultReasonCell.getStringCellValue().trim().isEmpty()) {
+                String faultReason = faultReasonCell.getStringCellValue().trim()
+                        .replace("\u00A0", "")
+                        .replaceAll("\\s+", " "); // Убираем неразрывные пробелы и лишние пробелы
+                switch (dataSheet.getSheetName()) {
+                    case "ОРЭ" -> fillOreReport(row);
+                    case "РРЭ" -> fillRreReport(faultReason, row, localDate);
+                    default -> throw new IllegalStateException("Unexpected value: " + dataSheet.getSheetName());
                 }
+                ;
+
+                if (isEquipmentReplacement(faultReason))
+                    doChangingEquipmentProcedure(row, localDate, faultReason);
             }
         }
-
     }
+
+
+    private static boolean isReportDate(LocalDate date) {
+        return date != null
+                && YearMonth.from(date).equals(REPORT_PERIOD);
+    }
+
+
+    private static LocalDate readDate(Cell cell) {
+        if (cell == null
+                || cell.getCellType() != CellType.NUMERIC
+                || !DateUtil.isCellDateFormatted(cell)) {
+            return null;
+        }
+
+        return cell.getLocalDateTimeCellValue().toLocalDate();
+    }
+
     private static boolean isEquipmentReplacement(String faultReason) {
         return faultReason.toLowerCase(Locale.ROOT)
                 .contains("замен");
     }
-    private static void fillRreActs(String faultReason, Row row, LocalDate localDate) {
+
+    private static void fillRreReport(String faultReason, Row row, LocalDate localDate) {
         if (!isIReportDateSet) setIReportDate(iReportSheet, localDate);
 //                            logger.info("Содержание строки №{}, {}", row.getRowNum(), faultReasonCell.getStringCellValue());
         reportRows++;
@@ -220,7 +233,7 @@ public class MonthReportsFiller {
         }
     }
 
-    private static void fillOreActs(String faultReason, Row row) {
+    private static void fillOreReport(Row row) {
         copyRowsData(row, ofLogSheet, ofLogSheetInsertPosition++, true);
     }
 
@@ -420,7 +433,7 @@ public class MonthReportsFiller {
         String secondDeviceNumber = implementorComments.substring(firstIndex + 3, firstIndex + 13);
 
         return switch (equipmentType) {
-            case ("Концентратор") -> "DC-1000/SL DATA CONCENTRATOR, model: 78704_№" +
+            case "Концентратор" -> "DC-1000/SL DATA CONCENTRATOR, model: 78704_№" +
                     secondDeviceNumber;
             case "Электросчётчик" ->
                     cutTheDate(echelonProductionDateByNumber.getOrDefault(secondDeviceNumber, "-_№" + secondDeviceNumber + "_"));
@@ -502,8 +515,14 @@ public class MonthReportsFiller {
     }
 
     private static String[] prepareOfogData(Row sourceRow) {
-        Cell cell = sourceRow.getCell(16);
+        Sheet workSheet = sourceRow.getSheet();
+        String informer = getCellStringValue(sourceRow.getCell(findColumnIndex(workSheet, INFORMER_FIO, 0)));
+        Cell cell = sourceRow.getCell(findColumnIndex(workSheet, DATE_COLUMN, 0));
+        if (cell.getRow().getRowNum() == 2) {
+            LocalDate restorationDate = cell.getLocalDateTimeCellValue().toLocalDate();
+        }
         LocalDate restorationDate = cell.getLocalDateTimeCellValue().toLocalDate();
+        logger.info("номер строоки: {}", cell.getRow().getRowNum());
         LocalDate failureDetectionDate = subtractRandomDays(restorationDate);
 
         return new String[]{
@@ -511,15 +530,14 @@ public class MonthReportsFiller {
                 generateRandomTime(9, 17),
                 failureDetectionDate.minusDays(1).format(DATE_FORMATTER_DDMMYYYY) + " " + generateRandomTime(0, 23),
                 "ЗСЖД",
-                getCellStringValue(sourceRow.getCell(7)),
+                getCellStringValue(sourceRow.getCell(findColumnIndex(workSheet, SUBSTATION, 0))),
                 concatAndCopyRowsData(sourceRow),
-                getCellStringValue(sourceRow.getCell(17)),
-                "диспетчер ООО \"УК СТС\"",
+                getCellStringValue(sourceRow.getCell(findColumnIndex(workSheet, FAULT_MANIFESTATION, 0))), //Проявление неисправности
+                "диспетчер ООО \"Проект №7\"",
                 restorationDate.format(DATE_FORMATTER_DDMMYYYY),
                 generateRandomTime(9, 17),
-                getCellStringValue(sourceRow.getCell(18)),
-                sourceRow.getCell(20).getStringCellValue().contains("ЭЛ") ? getCellStringValue(sourceRow.getCell(20)) :
-                        getCellStringValue(sourceRow.getCell(20)) + ", инженер ООО \"УК СТС\""
+                getCellStringValue(sourceRow.getCell(findColumnIndex(workSheet, FAULT_REASON, 0))), //Причина неисправности (принятые меры по востановлению)
+                informer.contains("ЭЛ") ? informer : informer + ", инженер ООО \"Проект №7\""
         };
     }
 

@@ -413,6 +413,7 @@ public class UpgradedDaysDataFiller { //заполнение файла Конт
         return changedRows.contains(iikId);
     }
 
+
     /** Синхронизация строки по мапе, создаваемой из СВОДА ИИК
      *
      * @param key - id точки учёта
