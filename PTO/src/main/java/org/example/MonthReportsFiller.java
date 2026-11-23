@@ -18,8 +18,7 @@ import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
 
 import static org.example.ExcelSplitter.findColumnIndex;
-import static org.example.UpgradedDaysDataFiller.PRESENT_MONTH_IN_RUSSIAN;
-import static org.example.UpgradedDaysDataFiller.PRESENT_YEAR;
+import static org.example.UpgradedDaysDataFiller.*;
 
 public class MonthReportsFiller {
     private static final LocalDate today = LocalDate.now();
@@ -42,25 +41,143 @@ public class MonthReportsFiller {
     private static final String AD_AZ_PATH_PREFIX = "d:\\YandexDisk\\Отчеты ПТО АСКУЭ\\РРЭ\\" + PRESENT_YEAR + "\\" + PRESENT_MONTH_IN_RUSSIAN + "\\АД-АЗ\\";
 
     public static final Map<String, String> PERSONAL = Map.of(
-            "ЭЭЛ-1", "Баяскин Д.Н._ведущий инженер-электрик ООО \"Проект №7\"_Щербак В.Н._начальник НТЭЛ-1",
-            "НЭЭЛ-1", "Сороковых А.Е._Начальник отдела АСКУЭ_Щербак В.Н._начальник НТЭЛ-1",
-            "НЭЭЛ-1.1", "Сороковых А.Е._Начальник отдела АСКУЭ_Щербак В.Н._начальник НТЭЛ-1",
-            "ЭЭЛ-2", "Брусенин В.В._ведущий инженер-электрик ООО \"Проект №7\"_Макаров А.Ю._начальник НТЭЛ-2",
-            "ЭЭЛ-2.1", "Сороковых А.Е._Начальник отдела АСКУЭ_Бадажкова Н.Ю._начальник НТЭЛ-2.1",
-            "ЭЭЛ-3", "Грицына В.Г._ведущий инженер-электрик ООО \"Проект №7\"_Тараканов С.В._начальник НТЭЛ-3",
-            "ЭЭЛ-3.1", "Стрекалов О.Ю._ведущий инженер-электрик ООО \"Проект №7\"_Пивненко Д.А._начальник НТЭЛ-3.1",
-            "ЭЭЛ-3.2", "Сальников С.И._инженер-электрик ООО \"Проект №7\"_Монташева С.А._начальник НТЭЛ-3.2",
-            "ЭЭЛ-3.3", "Попов А.В._ведущий инженер-электрик ООО \"Проект №7\"_Иванова В.П._начальник НТЭЛ-3.3",
-            "ЭЭЛ-4", "Козлов В.С._электромонтажник ООО \"Проект №7\"_Столяров С.В._начальник НТЭЛ-4"
+            "ЭЭЛ-1", "Баяскин Д.Н._ведущий инженер отдела АСКУЭ ООО \"Проект №7\"_Щербак В.Н._начальник НТЭЛ-1",
+            "НЭЭЛ-1", "Сороковых А.Е._начальник отдела АСКУЭ ООО\"Проект №7\"_Щербак В.Н._начальник НТЭЛ-1",
+            "НЭЭЛ-1.1", "Сороковых А.Е._начальник отдела АСКУЭ ООО \"Проект №7\"_Щербак В.Н._начальник НТЭЛ-1",
+            "ЭЭЛ-2", "Брусенин В.В._ведущий инженер отдела АСКУЭ ООО \"Проект №7\"_Макаров А.Ю._начальник НТЭЛ-2",
+            "ЭЭЛ-2.1", "Сороковых А.Е._начальник отдела АСКУЭ ООО\"Проект №7\"_Бадажкова Н.Ю._начальник НТЭЛ-2.1",
+            "ЭЭЛ-3", "Грицына В.Г._ведущий инженер отдела АСКУЭ ООО \"Проект №7\"_Тараканов С.В._начальник НТЭЛ-3",
+            "ЭЭЛ-3.1", "Стрекалов О.Ю._инженер-электрик отдела АСКУЭ ООО \"Проект №7\"_Пивненко Д.А._начальник НТЭЛ-3.1",
+            "ЭЭЛ-3.2", "Сальников С.И._инженер-электрик отдела АСКУЭ ООО \"Проект №7\"_Монташева С.А._начальник НТЭЛ-3.2",
+            "ЭЭЛ-3.3", "Попов А.В._ведущий инженер отдела АСКУЭ ООО \"Проект № 7\"_Иванова В.П._начальник НТЭЛ-3.3",
+            "ЭЭЛ-4", "Козлов В.С._электромонтажник отдела АСКУЭ ООО \"Проект №7\"_Столяров С.В._начальник НТЭЛ-4"
     );
+    public static final List<String> IIK_WORKS = List.of(
+            "Осмотр и проверка целостности оборудования_Выполнено_-",
+            "Осмотр вторичных кабелей цепей учета_Выполнено_-",
+            "Осмотр питающих концентраторы цепей напряжения_Выполнено_-",
+            "Проверка соединения заземлителей с заземляемыми элементами, в том числе с естественными заземлителями, протяжка болтовых соединений (при необходимости)_Выполнено_-",
+            "Доставка специалистов и оборудования до места проведения работ_Выполнено_-",
+            "Транспортировка до места производства плановых работ_Выполнено_-",
+            "Оформление допуска к работе, получение инструктажа и подготовка рабочего места_Выполнено_-",
+            "Проверка работоспособности счетчиков электроэнергии (наличие внешней индикации, проверка надежности и правильности соединений и подключений электросчетчика к измерительным цепям, определение правильности фазировки, корректность показаний в разных режимах)_Выполнено_-",
+            "Контроль данных о потреблении электроэнергии на приборах учета: сравнение данных со счетчиков с данными из базы данных RDM АСКУЭ РРЭ ОАО «РЖД»_Выполнено_-",
+            "Сверка параметров и характеристик установленного на ТП оборудования с НСИ АСКУЭ РРЭ на предмет соответствия (корректировка при необходимости)_Выполнено_-",
+            "Замер сопротивления изоляции кабелей вторичных цепей_-_-",
+            "Проверка целостности мастических печатей, голографических наклеек, пломб, бирок на оборудовании и кабелях с указанием маркировки и обозначений_Выполнено_-",
+            "Оформление отчета о выполнении графика ПТО_Выполнено_-",
+            "Транспортировка до места производства плановых работ_Выполнено_-",
+            "Оформление допуска к работе, получение инструктажа и подготовка рабочего места_Выполнено_-",
+            "Оформление отчета о выполнении графика ПТО_Выполнено_-"
+    );
+
+    public static final List<String> IVKE_WORKS = List.of(
+            "Осмотр и проверка целостности оборудования_Выполнено_-",
+            "Осмотр вторичных кабелей цепей учета_Выполнено_-",
+            "Проверка условий технической эксплуатации оборудования ИВКЭ_Выполнено_-",
+            "Сверка состава оборудования с эксплуатационной документации_Выполнено_-",
+            "Проверка работоспособности концентраторов данных._Выполнено_-",
+            "Проверка клемм концентраторов на предмет отсутствия на них нагара, следов оплавления и надежности крепления проводов, протяжка клемм_Выполнено_-",
+            "Проверка уровня сигнала GSM/GPRS модема. Корректировка положения антенны, замена sim-карты (при необходимости или по требованию балансадержателя)_-_-",
+            "Замер сопротивления изоляции питающих кабелей оборудования (при необходимости или согласно местным действующим нормативным документам) с составлением протоколов._-_-",
+            "Замер уровня PLC сигнала, составление акта о выполнении работ_Выполнено_-",
+            "Проверка системных параметров (конфигурации) концентраторов_Выполнено_-",
+            "Осмотр питающих концентраторы цепей напряжения_Выполнено_-",
+            "Проверка соединения заземлителей с заземляемыми элементами, в том числе с естественными заземлителями, протяжка болтовых соединений (при необходимости)_-_-",
+            "Доставка специалистов и оборудования до места производства работ_Выполнено_-",
+            "Транспортировка до места производства плановых работ_Выполнено_-",
+            "Оформление допуска к работе, получение инструктажа и подготовка рабочего места_Выполнено_-",
+            "Оформление отчета о выполнении графика ПТО_Выполнено_-"
+    );
+
+    public static final List<String> IVK_WORKS = List.of(
+            "Ежедневно:__",
+            "анализ журналов событий УСПД на предмет наличия критических событий_Выполнено_-",
+            "выполнение резервного копирования конфигураций_Выполнено_-",
+            "мониторинг состояния НСИ_Выполнено_-",
+            "мониторинг системы обеспечения единого времени_Выполнено_-",
+            "мониторинг и проверка полноты поступления и достоверности данных с приборов учета в ИВК АИИС КУЭ уровня ОАО «РЖД»_Выполнено_-",
+            "сверка состава оборудования с эксплуатационной документацией и НСИ_Выполнено_-",
+            "проверка параметров опроса приборов учета_Выполнено_-",
+            "Еженедельно:__",
+            "анализ журналов событий УСПД на предмет наличия критических событий_Выполнено_-",
+            "проверка глубины хранения профиля нагрузки_Выполнено_-",
+            "Ежемесячно:__",
+            "Проверка индикации оборудования на предмет наличия сигнальных сообщений._Выполнено_-",
+            "Анализ статистики отказов._Выполнено_-",
+            "Оформление журнала учета работ по ПТО АИИС КУЭ (Приложение № 2 к техническому заданию)._Выполнено_-",
+            "оформление отчета по форме Приложения № 7 к техническому заданию_Выполнено_-",
+            "Ежеквартально:__",
+            "Внешний осмотр и очистка серверного оборудования_-_-",
+            "Анализ производительности._-_-",
+            "Проверка состояния ИБП (проверка индикации, тестирования АКБ)_-_-",
+            "Проверка состояния прошивки УСПД, обновление прошивки (при наличии обновлений)._-_-"
+    );
+
+    public static final List<String> RRE_FAILURE_STATISTICS_LIST = List.of(
+            "ПТК ИВК АИИС КУЭ ОАО «РЖД», в том числе:",
+            "накопители HDD",
+            "оперативная память",
+            "вентилятор охлаждения",
+            "блок питания",
+            "источник бесперебойного питания",
+            "ИВКЭ (УСПД трансформаторной подстанции):",
+            "счётчик 1ф",
+            "счётчик 3ф",
+            "счётчик 3фт",
+            "трансформатор тока",
+            "шлюз-концентратор",
+            "модем",
+            "антенна",
+            "блок питания",
+            "автоматические выключатели",
+            "реле"
+    );
+
+    public static final List<String> ORE_FAILURE_STATISTICS_LIST = List.of(
+            "ПТК ИВК АИИС КУЭ ОАО «РЖД», в том числе:",
+            "накопители HDD",
+            "оперативная память",
+            "вентилятор охлаждения",
+            "блок питания",
+            "источник бесперебойного питания",
+            "ИВКЭ (УСПД трансформаторной подстанции):",
+            "cчетчик EA",
+            "cчетчик A18xx",
+            "cчетчик типа СЭТ",
+            "шлюз-концентратор",
+            "модем",
+            "антенна",
+            "блок питания",
+            "автоматические выключатели",
+            "реле"
+    );
+
+    public static final List<String> IVK_LIST = List.of(
+            "Новосибирск_1",
+            "Новосибирск_2",
+            "Новосибирск_3",
+            "Алтай",
+            "Кемерово",
+            "Новокузнецк",
+            "Томск-Тайга",
+            "Омск_1",
+            "Омск_2"
+    );
+
+    static Set<String> configurationChanges = Set.of("подана заявка на корректировку НСИ", "замен");
 
     private static final Logger logger = LoggerFactory.getLogger(MonthReportsFiller.class);
 
     private static int iReportRows;
-    private static int actCounter = 0;
+    private static int actCounter;
+    private static int reportCount;
+
 
     private static final Map<String, String> echelonProductionDateByNumber = new HashMap<>();
-    private static boolean isIReportDateSet = false;
+    private static boolean isReportsHeaderSet = false;
+    private static boolean isIik = false;
+    private static boolean isOre;
 
     private static final YearMonth REPORT_PERIOD = YearMonth.of(2026, 10);
     static int reportRows = 0;
@@ -68,62 +185,69 @@ public class MonthReportsFiller {
     private static XSSFSheet ofLogSheet;
     private static XSSFSheet defectionDbSheet;
     private static XSSFSheet iReportSheet;
-    private static int ofLogSheetInsertPosition = 7;
-    private static int iReportSheetInsertPosition = 10;
+
+    private static XSSFSheet configChangesReport;
+    private static int ofLogSheetInsertPosition;
+    private static int iReportSheetInsertPosition;
+    private static int configReportInsertPosition;
+    private static int ptoReportInsertPosition;
 
     public static void main(String[] args) throws IOException {
-        // Путь к вашему шаблону
+
         String monthReportTemplatePath = "d:\\Downloads\\пто\\month_reports\\templates\\month_report_template.xlsx";
         String oZhDataPath = "d:\\YandexDisk\\ПТО РРЭ РЖД\\План ОТО\\ОЖ.xlsx";
         String dbDefectionPath = "d:\\YandexDisk\\ПТО РРЭ РЖД\\ДЕФЕКТАЦИЯ\\БД-Дефектация.xlsx";
         String outputDbDefectionPath = "d:\\YandexDisk\\ПТО РРЭ РЖД\\ДЕФЕКТАЦИЯ\\БД-Дефектация2.xlsx";
         String productRangePath = "d:\\YandexDisk\\ПТО РРЭ РЖД\\ДЕФЕКТАЦИЯ\\Номенклатура KNUM(EM).xlsx";
         String adAzPathPrefix = "d:\\YandexDisk\\Отчеты ПТО АСКУЭ\\РРЭ\\" + PRESENT_YEAR + "\\" + PRESENT_MONTH_IN_RUSSIAN.toLowerCase() + "\\АД-АЗ\\";
-        // Путь для сохранения нового файла
-        String outputFilePathOFlog = "d:\\Downloads\\пто\\month_reports\\" + PRESENT_MONTH_IN_RUSSIAN + "\\filled_operational_failure_log.xlsx";
-        String outputFilePathOFlogOre = "d:\\Downloads\\пто\\month_reports\\" + PRESENT_MONTH_IN_RUSSIAN + "\\filled_operational_failure_log_Ore.xlsx";
-//        String outputFilePathOfogIr = "d:\\Downloads\\filled_inspection_report.xlsx";
+
+        String outputFilePathRreReport = "d:\\Downloads\\пто\\month_reports\\" + PRESENT_MONTH_IN_RUSSIAN + "\\filled_month_report_rre.xlsx";
+        String outputFilePathOreReport = "d:\\Downloads\\пто\\month_reports\\" + PRESENT_MONTH_IN_RUSSIAN + "\\filled_month_report_ore.xlsx";
+//        String output FilePathOfogIr = "d:\\Downloads\\filled_inspection_report.xlsx";
         String outputFilePathAdAz = adAzPathPrefix + /*adAzFileName +*/ ".xlsx";
         String pdfFilePathOFlog = "d:\\Downloads\\пто\\month_reports\\templates\\ОФОЖ.pdf";       // Результирующий файл PDF
         String pdfFilePathIReport = "d:\\Downloads\\пто\\month_reports\\templates\\Акт осмотра.pdf";       // Результирующий файл PDF
-
 
         fillEchelonProductionDateByNumber(productRangePath);
 //        int reportRows = 0;
 
         // Открываем файл-шаблон
-        try (FileInputStream monthReportFis = new FileInputStream(monthReportTemplatePath);
-             XSSFWorkbook monthReportWorkbook = new XSSFWorkbook(monthReportFis)) {
-            try (FileInputStream dataFis = new FileInputStream(oZhDataPath);
-                 XSSFWorkbook dataWorkbook = new XSSFWorkbook(dataFis)) {
-                try (FileInputStream dbDefectionFis = new FileInputStream(dbDefectionPath);
-                     XSSFWorkbook dbDefectionWorkbook = new XSSFWorkbook(dbDefectionFis)) {
+        try (FileInputStream dataFis = new FileInputStream(oZhDataPath);
+             FileInputStream dbDefectionFis = new FileInputStream(dbDefectionPath);
+             FileInputStream monthReportFis = new FileInputStream(monthReportTemplatePath);
+             FileInputStream monthReportFisRre = new FileInputStream(monthReportTemplatePath);
+             FileInputStream monthReportConfChangesFis = new FileInputStream(monthReportTemplatePath);
+             XSSFWorkbook dataWorkbook = new XSSFWorkbook(dataFis);
+             XSSFWorkbook dbDefectionDataWorkbook = new XSSFWorkbook(dbDefectionFis);
+             XSSFWorkbook monthReportWorkbookOre = new XSSFWorkbook(monthReportFis);
+             XSSFWorkbook monthReportWorkbookRre = new XSSFWorkbook(monthReportFisRre);
+             XSSFWorkbook monthReportConfigChangesWorkbook = new XSSFWorkbook(monthReportConfChangesFis);
+        ) {
 
-                    // Получаем нужный лист книги
-                    XSSFSheet dataSheetRre = dataWorkbook.getSheet("РРЭ");
-                    XSSFSheet dataSheetOre = dataWorkbook.getSheet("ОРЭ");
-                    iReportSheet = monthReportWorkbook.getSheet("Акт осмотра ИИК-ИВКЭ");
-                    ofLogSheet = monthReportWorkbook.getSheet("ОФОЖ");
-                    defectionDbSheet = dbDefectionWorkbook.getSheet("БД");
-                    commonCellStyle = createCommonCellStyle(ofLogSheet);
 
-                    reportsFilling(dataSheetRre);
-                    reportsFilling(dataSheetOre);
+            // Получаем нужный лист книги
+            defectionDbSheet = dbDefectionDataWorkbook.getSheet("БД");
+            XSSFSheet dataSheetRre = dataWorkbook.getSheet("РРЭ");
+            XSSFSheet dataSheetOre = dataWorkbook.getSheet("ОРЭ");
 
-                    // Сохраняем новый файл
-                    try (FileOutputStream fos = new FileOutputStream(outputFilePathOFlog)) {
-                        monthReportWorkbook.write(fos);
-                    }
-                    try (FileOutputStream fos2 = new FileOutputStream(outputDbDefectionPath)) {
-                        dbDefectionWorkbook.write(fos2);
-                    }
+            setReportSources(monthReportWorkbookOre, dataSheetOre);
+            setReportSources(monthReportWorkbookRre, dataSheetRre);
 
-                    try (FileOutputStream fos2 = new FileOutputStream(outputFilePathOFlogOre)) {
-                        dbDefectionWorkbook.write(fos2);
-                    }
-                    System.out.println("Данные успешно добавлены и сохранены в файл: " + outputFilePathOFlogOre);
-                    System.out.println("Данные успешно добавлены и сохранены в файл: " + outputFilePathOFlog);
-                    System.out.println("Данные успешно добавлены и сохранены в файл: " + outputDbDefectionPath);
+
+            // Сохраняем новый файл
+            try (FileOutputStream fos = new FileOutputStream(outputFilePathOreReport)) {
+                monthReportWorkbookOre.write(fos);
+            }
+            try (FileOutputStream fos = new FileOutputStream(outputFilePathRreReport)) {
+                monthReportWorkbookRre.write(fos);
+            }
+            try (FileOutputStream fos = new FileOutputStream(outputDbDefectionPath)) {
+                dbDefectionDataWorkbook.write(fos);
+            }
+
+            System.out.println("Данные успешно добавлены и сохранены в файл: " + outputFilePathOreReport);
+            System.out.println("Данные успешно добавлены и сохранены в файл: " + outputFilePathRreReport);
+            System.out.println("Данные успешно добавлены и сохранены в файл: " + outputDbDefectionPath);
 
 //                PdfWriter pdfWriter1 = new PdfWriter(pdfFilePathOFlog);
 //                PdfWriter pdfWriter2 = new PdfWriter(pdfFilePathIReport);
@@ -131,7 +255,7 @@ public class MonthReportsFiller {
 //                Document document = new Document(new com.itextpdf.kernel.pdf.PdfDocument(pdfWriter1));
 
 //TODO: доделать преобразование в pdf
-                    // Создаем таблицу PDF
+            // Создаем таблицу PDF
 // Берем первый лист из Excel
 //                  int numberOfColumns = ofLogSheet.getRow(0).getLastCellNum();
 
@@ -143,42 +267,134 @@ public class MonthReportsFiller {
 
 //                    System.out.println("Excel файл успешно преобразован в PDF: " + pdfFilePathOFlog);
 
-                    monthReportWorkbook.close(); // Закрываем Workbook
-                } catch (IOException e) {
-                    logger.error("Ошибка при работе с данными файла: {}", e.getMessage());
-                    e.printStackTrace();
-                }
-            } catch (IOException e) {
-                logger.error("Ошибка при работе с данными файла: {}", e.getMessage());
-                e.printStackTrace();
-            }
-        } catch (
-                FileNotFoundException e) {
-            logger.error("Файл не найден: {}", e.getMessage());
+//            monthReportWorkbook.close(); // Закрываем Workbook
         } catch (IOException e) {
-            logger.error("Ошибка чтения/записи файла: {}", e.getMessage());
+            logger.error("Ошибка при работе с данными файла: {}", e.getMessage());
             e.printStackTrace();
-
         }
-        logger.info("Совпавших строк в отчете {}:", reportRows);
+    }
+//    }catch(
+//    IOException e)
+//
+//    {
+//        logger.error("Ошибка при работе с данными файла: {}", e.getMessage());
+//        e.printStackTrace();
+//    }
+//} catch(
+//FileNotFoundException e){
+//        logger.
+//
+//error("Файл не найден: {}",e.getMessage());
+//        }catch(
+//IOException e){
+//        logger.
+//
+//error("Ошибка чтения/записи файла: {}",e.getMessage());
+//        e.
+//
+//printStackTrace();
+//
+//        }
+//    }
+
+
+    private static void setReportSources(
+            XSSFWorkbook workbook,
+            XSSFSheet dataSheet
+    ) {
+        isOre = "ОРЭ".equals(dataSheet.getSheetName());
+        iReportSheet = workbook.getSheet("Акт осмотра ИИК-ИВКЭ");
+        ofLogSheet = workbook.getSheet("ОФОЖ");
+        configChangesReport = workbook.getSheet("ПТК");
+        XSSFSheet ptoSheet = workbook.getSheet("ПТО");
+        XSSFSheet failureStatisticsSheet = workbook.getSheet("Статистика отказов");
+
+        if (iReportSheet == null || ofLogSheet == null) {
+            throw new IllegalArgumentException(
+                    "В шаблоне отсутствует необходимый лист отчета"
+            );
+        }
+
+        commonCellStyle = createCommonCellStyle(ofLogSheet);
+        ofLogSheetInsertPosition = 7;
+        iReportSheetInsertPosition = 7;
+        configReportInsertPosition = 7;
+        ptoReportInsertPosition = 7;
+        reportRows = 0;
+        actCounter = 0;
+//        isReportsHeaderSet = false;
+//        reportsFilling(dataSheet);
+        otherReportsFilling(ptoSheet, failureStatisticsSheet);
     }
 
+    private static void otherReportsFilling(XSSFSheet ptoSheet, XSSFSheet failureStatisticsSheet) {
+        ptoReportFilling(ptoSheet);
+//        failureStatisticsReportFilling(failureStatisticsSheet);
+    }
+
+    private static void failureStatisticsReportFilling(XSSFSheet failureStatisticsSheet) {
+        Workbook wb = failureStatisticsSheet.getWorkbook();
+        int failureStatisticsSheetIndex = wb.getSheetIndex("Статистика отказов");
+        while (reportCount < 1) {
+            fillPtoReport(isOre ? ORE_FAILURE_STATISTICS_LIST : RRE_FAILURE_STATISTICS_LIST, failureStatisticsSheet);
+            XSSFSheet newPtoSheet = failureStatisticsSheet.getWorkbook().cloneSheet(failureStatisticsSheetIndex, "Статистика отказов " + (isIik ? "ИИК" : "ИВКЭ"));
+        }
+        isReportsHeaderSet = false;
+        wb.removeSheetAt(wb.getSheetIndex("ПТО"));
+    }
+
+    private static void ptoReportFilling(XSSFSheet ptoSheet) {
+        Workbook wb = ptoSheet.getWorkbook();
+        int ptoSheetIndex = wb.getSheetIndex("ПТО");
+        if (isOre) {
+
+            while (reportCount < 9) {
+                fillPtoReport(IVK_WORKS, ptoSheet);
+                XSSFSheet newPtoSheet = ptoSheet.getWorkbook().cloneSheet(ptoSheetIndex, "ПТО " + IVK_LIST.get(reportCount - 1));
+                logger.info("Имя листа в методе ptoReportFilling(): {}", newPtoSheet.getSheetName());
+            }
+        } else {
+
+            fillPtoReport(IIK_WORKS, ptoSheet);
+            XSSFSheet newPtoSheet = ptoSheet.getWorkbook().cloneSheet(ptoSheetIndex, "ПТО " + (isIik ? "ИИК" : "ИВКЭ"));
+            fillPtoReport(IVKE_WORKS, ptoSheet);
+            logger.info("Имя листа в методе ptoReportFilling(): {}", newPtoSheet.getSheetName());
+        }
+        reportCount = 0;
+        isIik = false;
+        wb.removeSheetAt(wb.getSheetIndex("ПТО"));
+    }
+
+    private static void fillPtoReport(List<String> workList, XSSFSheet newPtoSheet) {
+        logger.info("Имя листа в методе fillPtoReport(): {}", newPtoSheet.getSheetName());
+        if (!isReportsHeaderSet) setReportsHeader(newPtoSheet);
+        for (int i = 1; i < workList.size(); i++) {
+            String[] strings = workList.get(i - 1).split("_", -1);
+            newPtoSheet.shiftRows(ptoReportInsertPosition, newPtoSheet.getLastRowNum(), 1);
+            Row lastReportRow = configChangesReport.createRow(ptoReportInsertPosition++);
+            lastReportRow.createCell(0).setCellValue(i);
+            lastReportRow.createCell(1).setCellValue(strings[0]);
+            lastReportRow.createCell(2).setCellValue(strings[1]);
+            lastReportRow.createCell(4).setCellValue(strings[2]);
+        }
+        isReportsHeaderSet = false;
+    }
+
+
     private static void reportsFilling(XSSFSheet dataSheet) {
-        int dateColIndex = findColumnIndex(dataSheet, DATE_COLUMN, 0);
-        int reasonColIndex = findColumnIndex(dataSheet, FAULT_REASON, 0);
+        if (!isReportsHeaderSet) setReportsHeader(iReportSheet);
         for (Row row : dataSheet) {
-            Cell faultReasonCell = row.getCell(reasonColIndex);
+            Cell faultReasonCell = row.getCell(findColumnIndex(dataSheet, FAULT_REASON, 0));
 
 
             // Проверяем, является ли ячейка датой
-            LocalDate localDate = readDate(row.getCell(dateColIndex));
+            LocalDate localDate = readDate(row.getCell(findColumnIndex(dataSheet, DATE_COLUMN, 0)));
 
             // Получаем значение даты
 //                            Date cellDate = dateCell.getDateCellValue();
 //                            LocalDate localDate = cellDate.toInstant()
 //                                    .atZone(ZoneId.systemDefault())
 //                                    .toLocalDate();
-
 
             if (!isReportDate(localDate))
                 continue;
@@ -187,17 +403,38 @@ public class MonthReportsFiller {
                 String faultReason = faultReasonCell.getStringCellValue().trim()
                         .replace("\u00A0", "")
                         .replaceAll("\\s+", " "); // Убираем неразрывные пробелы и лишние пробелы
-                switch (dataSheet.getSheetName()) {
-                    case "ОРЭ" -> fillOreReport(row);
-                    case "РРЭ" -> fillRreReport(faultReason, row, localDate);
-                    default -> throw new IllegalStateException("Unexpected value: " + dataSheet.getSheetName());
-                }
-                ;
+                addReportsRow(faultReason, row, localDate);
+
+                if (isConfigurationChanged(faultReason))
+                    fillConfChangeReportRow(row, localDate, faultReason);
 
                 if (isEquipmentReplacement(faultReason))
                     doChangingEquipmentProcedure(row, localDate, faultReason);
             }
         }
+        isReportsHeaderSet = false;
+        logger.info("Совпавших строк в отчете {}: {}.", dataSheet.getSheetName(), reportRows);
+    }
+
+    private static void fillConfChangeReportRow(Row row, LocalDate localDate, String faultReason) {
+        Sheet sheet = row.getSheet();
+        String changesDescription = getCellStringValue(row.getCell(findColumnIndex(row.getSheet(), IMPLEMENTOR_COMMENTS, 0)));
+
+        if (!isReportsHeaderSet) setReportsHeader(iReportSheet);
+
+        configChangesReport.shiftRows(configReportInsertPosition, configChangesReport.getLastRowNum(), 1);
+
+        Row lastReportRow = configChangesReport.createRow(configReportInsertPosition++);
+
+        lastReportRow.createCell(0).setCellValue(isOre ? getCellStringValue(
+                row.getCell(findColumnIndex(sheet, "ТП/КТП", 0))) + " " + concatRowsDataOre(row) : concatRowsDataRre(row));
+        lastReportRow.createCell(1).setCellValue(localDate.format(DATE_FORMATTER_DDMMYYYY));
+        lastReportRow.createCell(2).setCellValue(faultReason);
+        lastReportRow.createCell(3).setCellValue(changesDescription.substring(changesDescription.indexOf("-") + 1).trim());
+        for (Cell c : lastReportRow) {
+            c.setCellStyle(commonCellStyle);
+        }
+        isReportsHeaderSet = false;
     }
 
 
@@ -222,30 +459,38 @@ public class MonthReportsFiller {
                 .contains("замен");
     }
 
-    private static void fillRreReport(String faultReason, Row row, LocalDate localDate) {
-        if (!isIReportDateSet) setIReportDate(iReportSheet, localDate);
-//                            logger.info("Содержание строки №{}, {}", row.getRowNum(), faultReasonCell.getStringCellValue());
+    private static boolean isConfigurationChanged(String faultReason) {
+        return faultReason != null
+                && configurationChanges.stream()
+                .anyMatch(change -> faultReason.toLowerCase(Locale.ROOT)
+                        .contains(change.toLowerCase(Locale.ROOT)));
+    }
+
+    private static void addReportsRow(String faultReason, Row row, LocalDate localDate) {
+
         reportRows++;
-        if (!faultReason.contains("Уточнение реквизитов ТУ (подана заявка на корректировку НСИ)")) {
-            copyRowsData(row, ofLogSheet, ofLogSheetInsertPosition++, true);
+        if (row.getSheet().getSheetName().equals("РРЭ") && faultReason.contains("Уточнение реквизитов ТУ (подана заявка на корректировку НСИ)")) {
+            copyRowData(row, iReportSheet, iReportSheetInsertPosition++, false);
         } else {
-            copyRowsData(row, iReportSheet, iReportSheetInsertPosition++, false);
+            copyRowData(row, ofLogSheet, ofLogSheetInsertPosition++, true);
         }
     }
 
-    private static void fillOreReport(Row row) {
-        copyRowsData(row, ofLogSheet, ofLogSheetInsertPosition++, true);
+    private static String returnPtoOrString(String string) {
+        return string != null
+                && configurationChanges.stream()
+                .anyMatch(change -> string.toLowerCase(Locale.ROOT)
+                        .contains(change.toLowerCase(Locale.ROOT)));
     }
 
     private static void doChangingEquipmentProcedure(Row row, LocalDate localDate, String faultReason) {
-        String dbDefectionRowDataString = createDbDefectionRowDataString(row, localDate, faultReason);
+        String dbDefectionRowDataString = createDbDefectionRowDataStringRre(row, localDate, faultReason);
         fillBdDefection(dbDefectionRowDataString, defectionDbSheet);        // заполнение БД дефектации
         createDefectionAct(dbDefectionRowDataString); // создание актов дефектации
     }
 
 
     private static void createDefectionAct(String defectionDbRowData) {
-
 
         try (FileInputStream templateFis = new FileInputStream(MONTH_AD_AZ_TEMPLATE_XLSX);
              XSSFWorkbook actsTemplateWorkbook = new XSSFWorkbook(templateFis)) {
@@ -342,13 +587,18 @@ public class MonthReportsFiller {
     private static final Map<String, String> EQUIPMENT_TYPE = Map.of(
             "концентратор", "Концентратор",
             "счетчик", "Электросчётчик",
+            "РП", "Реле промежуточное",
+            "промежуточное реле", "Реле промежуточное",
+            "реле напряжения", "Реле контроля трехфазного напряжения",
+            "блок питания", "Резервированный источник электропитания ШКИ",
+            "ШКИ", "ШК-Горизонт",
+            "шлюз-концентратор", "ШК-Горизонт",
+            "РКН", "Реле контроля трехфазного напряжения",
             "трансформатор", "Трансформатор тока");
 
-    private static String createDbDefectionRowDataString(Row row, LocalDate localDate, String faultReason) {
+    private static String createDbDefectionRowDataStringRre(Row row, LocalDate localDate, String faultReason) {
         boolean isMeter = faultReason.toLowerCase().contains("счетчик");
-
-//        String changedEquipmentType = isMeter ? "Концентратор" : "Электросчётчик";
-//        String changedEquipmentType = switch (equipmentType.)
+//        boolean isOre = row.getSheet().getSheetName().equals("ОРЭ");
 
         String changedEquipmentType = EQUIPMENT_TYPE.entrySet().stream()
                 .filter(entry -> faultReason.toLowerCase(Locale.ROOT).contains(entry.getKey()))
@@ -364,21 +614,24 @@ public class MonthReportsFiller {
         String changedEquipmentModelAndNumber = getChangedEquipmentModelAndNumber(row, changedEquipmentType);
         String actNumber = getActNumber(localDate);
         String implementorComments = getCellStringValue(row.getCell(findColumnIndex(worksheet, IMPLEMENTOR_COMMENTS, 0)));
+        String[] oreData = isOre ? getMeterModelAndNumber(row) : null;
         String string = new StringJoiner("_")
 
-                /*1*/.add("РРЭ РЖД")
+                /*1*/.add(isOre ? "ОРЭ РЖД" : "РРЭ РЖД")
                 /*2*/.add(date)
                 /*3*/.add(localDate.format(DATE_FORMATTER_YYYY))
-                /*4*/.add("ст. " + getCellStringValue(row.getCell(findColumnIndex(worksheet, ZHD_STATION, 0))) + " "
+                /*4*/.add(!isOre ? "ст. " + getCellStringValue(row.getCell(findColumnIndex(worksheet, ZHD_STATION, 0))) + " "
                         + getCellStringValue(row.getCell(findColumnIndex(worksheet, SUBSTATION, 0))) + " "
-                        + getCellStringValue(row.getCell(findColumnIndex(worksheet, METERING_POINT, 0)))
+                        + getCellStringValue(row.getCell(findColumnIndex(worksheet, METERING_POINT, 0))) :
+
+                        getCellStringValue(row.getCell(findColumnIndex(worksheet, SUBSTATION, 0))) + concatRowsDataOre(row)
                 )
                 .add(changedEquipmentType) /*5 тип оборудования*/
-                .add(changedEquipmentModelAndNumber)/*6,7,8 модель, номер, дата изготовления оборудования*/
+                .add(!isOre ? changedEquipmentModelAndNumber : oreData[0])/*6,7,8 модель, номер, дата изготовления оборудования*/
                 .add(getCellStringValue(row.getCell(findColumnIndex(worksheet, METERING_POINT_MOUNT_DATE, 0))))/*9 дата установки*/
-                .add(isMeter ? "Фирма \"Echelon Corporation\"" : "-")/*10 завод изготовитель*/
+                .add(!isOre ? " \"Echelon Corporation\"" : "\"ООО \" Эльстер Метроника\"\"")/*10 завод изготовитель*/
                 .add("12 месяцев")
-                .add(changedEquipmentType)
+                .add(changedEquipmentType.equals("Концентратор") ? "Концентратор" : "ИИК")
                 .add("Изделие в сборе")
                 .add("Не используются")
                 .add("Постгарантийное обслуживание")
@@ -393,7 +646,7 @@ public class MonthReportsFiller {
                 .add("")
                 .add("")
                 .add(getCellStringValue(row.getCell(findColumnIndex(worksheet, EEL, 0))))/* 26 ЭЭЛ */
-                .add(getChangedEquipmentModelAndNumber(changedEquipmentType, implementorComments))/* 27, 28 марка и номер устанавливаемого оборудования */
+                .add(!isOre ? getChangedEquipmentModelAndNumber(changedEquipmentType, implementorComments) : oreData[1])/* 27, 28 марка и номер устанавливаемого оборудования */
                 .add("1") /* 29 количество установленного оборудования */
                 .add("")
                 .add(date)
@@ -405,13 +658,32 @@ public class MonthReportsFiller {
         return string;
     }
 
+    private static String[] getMeterModelAndNumber(Row row) {
+        String implementorComments = getCellStringValue(row.getCell(findColumnIndex(row.getSheet(), IMPLEMENTOR_COMMENTS, 0)));
+        String changedEquipmentType = EQUIPMENT_TYPE.keySet().stream()
+                .filter(string -> implementorComments.toLowerCase(Locale.ROOT).contains(string))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Неизвестный тип оборудования: " + implementorComments
+                ));
+
+        String[] equipment = new String[2];
+        String[] equipment1 = implementorComments.substring(implementorComments.indexOf((changedEquipmentType)) + changedEquipmentType.length() + 1, implementorComments.indexOf("на")).split(" ");
+        equipment[0] = equipment1[0] + "_" + equipment1[1] + "_";
+        String[] equipment2 = implementorComments.substring(implementorComments.indexOf("на") + 3).split(" ");
+        equipment[1] = equipment2[0] + "_" + equipment2[1];
+        return equipment;
+    }
+
     private static CharSequence getIndication(String implementorComments, int i) {
-        return i == 1 ? implementorComments.substring(implementorComments.indexOf("(") + 1, implementorComments.indexOf(")")).trim() :
-                implementorComments.substring(implementorComments.lastIndexOf("(") + 1, implementorComments.lastIndexOf(")")).trim();
+        if (!implementorComments.contains("(")) return "";
+        else
+            return i == 1 ? implementorComments.substring(implementorComments.indexOf("(") + 1, implementorComments.indexOf(")")).trim() :
+                    implementorComments.substring(implementorComments.lastIndexOf("(") + 1, implementorComments.lastIndexOf(")")).trim();
     }
 
     private static String getActNumber(LocalDate localDate) {
-        return "РРЭ-" + localDate.format(DATE_FORMATTER_MM) + "-" + ++actCounter;
+        return (isOre ? "ОРЭ-" : "РРЭ-") + localDate.format(DATE_FORMATTER_MM) + "-" + ++actCounter;
     }
 
     private static String getChangedEquipmentModelAndNumber(Row row, String changedEquipmentType) {
@@ -457,21 +729,52 @@ public class MonthReportsFiller {
     private static void fillBdDefection(String row, Sheet defectionDbSheet) {
         Row lastDbRow = defectionDbSheet.createRow(defectionDbSheet.getLastRowNum() + 1);
         String[] data = row.split("_", -1);
-//        for (int i = 0; i < lastDbRow.getLastCellNum(); i++) {
         for (int i = 0; i < data.length; i++) {
             lastDbRow.createCell(i).setCellValue(data[i]);
         }
     }
 
-    private static void setIReportDate(Sheet sheet, LocalDate localDate) {
-        String iReportNumber = "№ " + localDate.getMonthValue() + " от " + localDate.with(TemporalAdjusters.lastDayOfMonth())
-                .format(DATE_FORMATTER_DDMMMYYYY);
-        System.out.println(iReportNumber);
-        sheet.getRow(6).getCell(0).setCellValue(iReportNumber);
-        isIReportDateSet = true;
+    private static void setReportsHeader(Sheet sheet) {
+        logger.info("Имя листа в методе setReportsHeader(): {}", sheet.getSheetName());
+        String prefix = switch (sheet.getSheetName()) {
+            case "ПТО" -> "Отчет о выполнении ПТО АИИС КУЭ";
+            case "Статистика отказов" -> "Статистика отказов оборудования, входящего в состав АИИС КУЭ";
+            case "ПТК" -> "Отчет об изменении конфигурации ПТК АИИС КУЭ";
+            case "ОФОЖ" -> "Оперативный журнал учета отказов АИИС КУЭ ОАО \"РЖД\"\n" +
+                    "Западно-Сибирская железная дорога";
+            case "Акт осмотра ИИК-ИВКЭ" -> "АКТ ОСМОТРА ИИК/ИВКЭ АИИС КУЭ";
+            default -> throw new IllegalStateException("Unexpected value: " + sheet.getSheetName());
+        };
+
+
+        String suffix = switch (sheet.getSheetName()) {
+            case "ПТО" -> "уровня " + (isOre ? "регионального ИВК " : isIik ? "ИИК" : "ИВКЭ") + String.format(
+                    " в границах ЗСЖД %s за %s %s",
+                    isOre ? IVK_LIST.get(reportCount++) : "",
+                    PRESENT_MONTH_IN_RUSSIAN.toLowerCase(),
+                    PRESENT_YEAR);
+            case "ПТК" -> String.format(" за %s %s", PRESENT_MONTH_IN_RUSSIAN.toLowerCase(),
+                    PRESENT_YEAR);
+            case "ОФОЖ" -> "";
+            case "Статистика отказов" -> " в рамках оперативно-технического обслуживания (ОТО)";
+            case "Акт осмотра ИИК-ИВКЭ" ->
+                    "№ " + PRESENT_MONTH_IN_RUSSIAN.toLowerCase() + " от " + TODAY.with(TemporalAdjusters.lastDayOfMonth())
+                            .format(DATE_FORMATTER_DDMMMYYYY);
+            default -> throw new IllegalStateException("Unexpected value: " + sheet.getSheetName());
+        };
+
+        sheet.getRow(4).getCell(0).setCellValue(String.format(
+                "%s %s ОАО \"РЖД\" %s",
+                prefix,
+                isOre ? "ОРЭ" : "РРЭ",
+                suffix
+        ));
+        isReportsHeaderSet = true;
+        if (!isOre) isIik = true;
     }
 
-    private static void copyRowsData(Row sourceRow, XSSFSheet sheet, int insertPosition, boolean isOfog) {
+
+    private static void copyRowData(Row sourceRow, XSSFSheet sheet, int insertPosition, boolean isOfog) {
         String[] dates;
         if (isOfog) {
             dates = prepareOfogData(sourceRow);
@@ -516,13 +819,15 @@ public class MonthReportsFiller {
 
     private static String[] prepareOfogData(Row sourceRow) {
         Sheet workSheet = sourceRow.getSheet();
+        String person = PERSONAL.get(getCellStringValue(sourceRow.getCell(findColumnIndex(workSheet, EEL, 0)))).split("_")[1];
+//        boolean isOre = workSheet.getSheetName().equals("ОРЭ");
         String informer = getCellStringValue(sourceRow.getCell(findColumnIndex(workSheet, INFORMER_FIO, 0)));
         Cell cell = sourceRow.getCell(findColumnIndex(workSheet, DATE_COLUMN, 0));
         if (cell.getRow().getRowNum() == 2) {
             LocalDate restorationDate = cell.getLocalDateTimeCellValue().toLocalDate();
         }
         LocalDate restorationDate = cell.getLocalDateTimeCellValue().toLocalDate();
-        logger.info("номер строоки: {}", cell.getRow().getRowNum());
+//        logger.info("номер строоки: {}", cell.getRow().getRowNum());
         LocalDate failureDetectionDate = subtractRandomDays(restorationDate);
 
         return new String[]{
@@ -531,13 +836,13 @@ public class MonthReportsFiller {
                 failureDetectionDate.minusDays(1).format(DATE_FORMATTER_DDMMYYYY) + " " + generateRandomTime(0, 23),
                 "ЗСЖД",
                 getCellStringValue(sourceRow.getCell(findColumnIndex(workSheet, SUBSTATION, 0))),
-                concatAndCopyRowsData(sourceRow),
+                isOre ? concatRowsDataOre(sourceRow) : concatRowsDataRre(sourceRow),
                 getCellStringValue(sourceRow.getCell(findColumnIndex(workSheet, FAULT_MANIFESTATION, 0))), //Проявление неисправности
-                "диспетчер ООО \"Проект №7\"",
+                isOre ? "Ведущий системный администратор Русаков А.А." : "диспетчер ООО \"Проект №7\"",
                 restorationDate.format(DATE_FORMATTER_DDMMYYYY),
                 generateRandomTime(9, 17),
                 getCellStringValue(sourceRow.getCell(findColumnIndex(workSheet, FAULT_REASON, 0))), //Причина неисправности (принятые меры по востановлению)
-                informer.contains("ЭЛ") ? informer : informer + ", инженер ООО \"Проект №7\""
+                informer.contains("ЭЛ") ? informer : informer + ", " + person
         };
     }
 
@@ -552,7 +857,7 @@ public class MonthReportsFiller {
         }
     }
 
-    private static String concatAndCopyRowsData(Row sourceRow) {
+    private static String concatRowsDataRre(Row sourceRow) {
         int[] columnsToConcat = {6, 7, 9}; // Колонки для объединения
         StringBuilder concatenatedData = new StringBuilder();
 
@@ -572,6 +877,35 @@ public class MonthReportsFiller {
         return concatenatedData.toString().trim();
     }
 
+    private static String concatRowsDataOre(Row sourceRow) {
+        XSSFSheet sheet = (XSSFSheet) sourceRow.getSheet();
+
+        String tuName = getCellStringValue(
+                sourceRow.getCell(findColumnIndex(sheet, "Название ТУ", 0)));
+
+        String bus = getCellStringValue(
+                sourceRow.getCell(findColumnIndex(sheet, "Шина", 0)));
+
+        String puModel = getCellStringValue(
+                sourceRow.getCell(findColumnIndex(sheet, "Модель ПУ", 0)));
+
+        String tuNumber = getCellStringValue(
+                sourceRow.getCell(findColumnIndex(sheet, "Номер счетчика", 0)));
+
+        int spaceIndex = bus.indexOf(" ");
+        if (spaceIndex >= 0) {
+            bus = bus.substring(spaceIndex + 1).trim();
+        }
+
+        String numberPrefix = puModel.contains("ЕвроАльфа") ? "0" : "";
+
+        return String.format(
+                " %s %s (№%s%s)",
+                tuName,
+                bus,
+                numberPrefix,
+                tuNumber);
+    }
 
     public static String generateRandomTime(int mnTime, int mxTime) {
         // Задаем минимальное и максимальное время
@@ -633,6 +967,7 @@ public class MonthReportsFiller {
         simpleCellStyle.setBorderLeft(BorderStyle.THIN);
         simpleCellStyle.setBorderRight(BorderStyle.THIN);
         simpleCellStyle.setBorderTop(BorderStyle.THIN);
+        simpleCellStyle.setVerticalAlignment(VerticalAlignment.CENTER);
         return simpleCellStyle;
     }
 

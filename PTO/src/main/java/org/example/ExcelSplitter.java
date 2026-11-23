@@ -40,8 +40,8 @@ public class ExcelSplitter { //разбиение сводных файлов н
             System.err.println("Нет файлов для обработки в папке: " + inputFilePath);
             return;
         }
+        logger.info("Файлов для обработки {}", fileNames.length);
 
-//        String outputFolderPath = "d:\\Downloads\\пто\\план ПТО\\2025\\";
         String outputFolderPath = "d:\\YandexDisk\\ПТО РРЭ РЖД\\План ПТО\\";
         File outputFolder = new File(outputFolderPath);
         if (!outputFolder.exists()) {
@@ -84,6 +84,7 @@ public class ExcelSplitter { //разбиение сводных файлов н
             // Найти индекс столбца "ЭЭЛ"
             int eelColumnIndex = findColumnIndex(sheet, "ЭЭЛ", null);
             int regionColumnIndex = findColumnIndex(sheet, "Регион", null);
+
             if (regionColumnIndex == -1) {
                 regionColumnIndex = findColumnIndex(sheet, "Субъект РФ", null);
             }
@@ -165,16 +166,42 @@ public class ExcelSplitter { //разбиение сводных файлов н
 
 
     static int findColumnIndex(Sheet sheet, String columnNameStartWith, Integer headerRowIndex) {
-        Row headerRow = headerRowIndex == null ? sheet.getRow(0) : sheet.getRow(headerRowIndex); // Заголовок на первой строке
-        if (headerRow == null) return -1;
+        int rowIndex = headerRowIndex == null ? 0 : headerRowIndex;
+        Row headerRow = sheet.getRow(rowIndex);
 
-        for (int i = 0; i < headerRow.getLastCellNum(); i++) {
-            Cell cell = headerRow.getCell(i);
-            if (cell != null && cell.getStringCellValue().startsWith(columnNameStartWith)) {
-                return i;
+        if (headerRow == null) {
+            throw new IllegalArgumentException(
+                    String.format(
+                            "Строка заголовков %d отсутствует на листе '%s'",
+                            rowIndex,
+                            sheet.getSheetName()
+                    )
+            );
+        }
+
+        for (Cell cell : headerRow) {
+            if (cell == null) {
+                continue;
+            }
+
+            String cellValue = cell.getStringCellValue();
+
+            if (cellValue != null
+                    && cellValue.trim().startsWith(columnNameStartWith)) {
+                int colIndx = cell.getColumnIndex();
+                return colIndx;
             }
         }
         return -1;
+//        throw new IllegalArgumentException(
+//                String.format(
+//                        "Колонка, начинающаяся с '%s', не найдена на листе '%s' (строка заголовков: %d)",
+//                        columnNameStartWith,
+//                        sheet.getSheetName(),
+//                        rowIndex
+//                )
+//        );
+
     }
 
     private static boolean isRowEmpty(Row row) {

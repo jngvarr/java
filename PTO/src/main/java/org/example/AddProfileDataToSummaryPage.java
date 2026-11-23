@@ -19,7 +19,7 @@ import org.slf4j.LoggerFactory;
 public class AddProfileDataToSummaryPage {
     private static final Logger logger = LoggerFactory.getLogger(ExcelMerger.class);
 
-//    private static final String ORDER_MONTH = "МАЙ";
+//    private static final String ORDER_MONTH = "ОКТЯБРЬ";
     private static final String ORDER_MONTH = LocalDate.now()
             .format(DateTimeFormatter.ofPattern("LLLL", Locale.forLanguageTag("ru-RU")));
     private static final String ORDER_YEAR = LocalDate.now()
@@ -68,7 +68,7 @@ public class AddProfileDataToSummaryPage {
                 Cell monthCell = summaryRow.getCell(monthColumnIndex); // Get cell in the month column
                 Cell counterCell = summaryRow.getCell(findColumnIndex(summarySheet, "Номер счетчика", 0));
                 if (monthCell != null) {
-//                    logger.info(" Строка {}", summaryRow.getRowNum());
+                    logger.info(" Строка {}", summaryRow.getRowNum());
                     String monthValue = monthCell.getStringCellValue(); // Assuming "Фамилия_дата"
                     String[] parts = monthValue.split("_");
                     if (parts.length > 1) {
