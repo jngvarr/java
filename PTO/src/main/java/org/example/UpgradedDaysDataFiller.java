@@ -120,7 +120,7 @@ public class UpgradedDaysDataFiller { //заполнение файла Конт
                 deleteSummaryFiles();
                 synchronize(otoIikSheet);
             }
-            EmailSenderMultipleRecipients.main(args); // рассылка "Контроль ПУ РРЭ"
+//            EmailSenderMultipleRecipients.main(args); // рассылка "Контроль ПУ РРЭ"
 
 
         } catch (IOException ex) {

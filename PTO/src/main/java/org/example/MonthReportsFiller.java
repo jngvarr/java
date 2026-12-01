@@ -38,7 +38,6 @@ public class MonthReportsFiller {
     private static final String INFORMER_FIO = "ФИО информатора";
     private static final String IMPLEMENTOR_COMMENTS = "Комментарии от бригады или НТЭЛ";
     private static final String MONTH_AD_AZ_TEMPLATE_XLSX = "d:\\Downloads\\пто\\month_reports\\templates\\month_ad_az_template.xlsx";
-    private static final String AD_AZ_PATH_PREFIX = "d:\\YandexDisk\\Отчеты ПТО АСКУЭ\\РРЭ\\" + PRESENT_YEAR + "\\" + PRESENT_MONTH_IN_RUSSIAN + "\\АД-АЗ\\";
 
     public static final Map<String, String> PERSONAL = Map.of(
             "ЭЭЛ-1", "Баяскин Д.Н._ведущий инженер отдела АСКУЭ ООО \"Проект №7\"_Щербак В.Н._начальник НТЭЛ-1",
@@ -91,23 +90,23 @@ public class MonthReportsFiller {
     );
 
     public static final List<String> IVK_WORKS = List.of(
-            "Ежедневно:__",
-            "анализ журналов событий УСПД на предмет наличия критических событий_Выполнено_-",
-            "выполнение резервного копирования конфигураций_Выполнено_-",
-            "мониторинг состояния НСИ_Выполнено_-",
-            "мониторинг системы обеспечения единого времени_Выполнено_-",
-            "мониторинг и проверка полноты поступления и достоверности данных с приборов учета в ИВК АИИС КУЭ уровня ОАО «РЖД»_Выполнено_-",
-            "сверка состава оборудования с эксплуатационной документацией и НСИ_Выполнено_-",
-            "проверка параметров опроса приборов учета_Выполнено_-",
-            "Еженедельно:__",
-            "анализ журналов событий УСПД на предмет наличия критических событий_Выполнено_-",
-            "проверка глубины хранения профиля нагрузки_Выполнено_-",
-            "Ежемесячно:__",
+            "Ежедневно:",
+            "Анализ журналов событий УСПД на предмет наличия критических событий_Выполнено_-",
+            "Выполнение резервного копирования конфигураций_Выполнено_-",
+            "Мониторинг состояния НСИ_Выполнено_-",
+            "Мониторинг системы обеспечения единого времени_Выполнено_-",
+            "Мониторинг и проверка полноты поступления и достоверности данных с приборов учета в ИВК АИИС КУЭ уровня ОАО «РЖД»_Выполнено_-",
+            "Сверка состава оборудования с эксплуатационной документацией и НСИ_Выполнено_-",
+            "Проверка параметров опроса приборов учета_Выполнено_-",
+            "Еженедельно:",
+            "Анализ журналов событий УСПД на предмет наличия критических событий_Выполнено_-",
+            "Проверка глубины хранения профиля нагрузки_Выполнено_-",
+            "Ежемесячно:",
             "Проверка индикации оборудования на предмет наличия сигнальных сообщений._Выполнено_-",
             "Анализ статистики отказов._Выполнено_-",
             "Оформление журнала учета работ по ПТО АИИС КУЭ (Приложение № 2 к техническому заданию)._Выполнено_-",
-            "оформление отчета по форме Приложения № 7 к техническому заданию_Выполнено_-",
-            "Ежеквартально:__",
+            "Оформление отчета по форме Приложения № 7 к техническому заданию_Выполнено_-",
+            "Ежеквартально:",
             "Внешний осмотр и очистка серверного оборудования_-_-",
             "Анализ производительности._-_-",
             "Проверка состояния ИБП (проверка индикации, тестирования АКБ)_-_-",
@@ -116,41 +115,41 @@ public class MonthReportsFiller {
 
     public static final List<String> RRE_FAILURE_STATISTICS_LIST = List.of(
             "ПТК ИВК АИИС КУЭ ОАО «РЖД», в том числе:",
-            "накопители HDD",
-            "оперативная память",
-            "вентилятор охлаждения",
-            "блок питания",
-            "источник бесперебойного питания",
+            "   накопители HDD",
+            "   оперативная память",
+            "   вентилятор охлаждения",
+            "   блок питания",
+            "   источник бесперебойного питания",
             "ИВКЭ (УСПД трансформаторной подстанции):",
-            "счётчик 1ф",
-            "счётчик 3ф",
-            "счётчик 3фт",
-            "трансформатор тока",
-            "шлюз-концентратор",
-            "модем",
-            "антенна",
-            "блок питания",
-            "автоматические выключатели",
-            "реле"
+            "   счётчик 1ф",
+            "   счётчик 3ф",
+            "   счётчик 3фт",
+            "   трансформатор тока",
+            "   шлюз-концентратор",
+            "   модем",
+            "   антенна",
+            "   блок питания",
+            "   автоматические выключатели",
+            "   реле"
     );
 
     public static final List<String> ORE_FAILURE_STATISTICS_LIST = List.of(
             "ПТК ИВК АИИС КУЭ ОАО «РЖД», в том числе:",
-            "накопители HDD",
-            "оперативная память",
-            "вентилятор охлаждения",
-            "блок питания",
-            "источник бесперебойного питания",
+            "   накопители HDD",
+            "   оперативная память",
+            "   вентилятор охлаждения",
+            "   блок питания",
+            "   источник бесперебойного питания",
             "ИВКЭ (УСПД трансформаторной подстанции):",
-            "cчетчик EA",
-            "cчетчик A18xx",
-            "cчетчик типа СЭТ",
-            "шлюз-концентратор",
-            "модем",
-            "антенна",
-            "блок питания",
-            "автоматические выключатели",
-            "реле"
+            "   cчетчик EA",
+            "   cчетчик A18xx",
+            "   cчетчик типа СЭТ",
+            "   шлюз-концентратор",
+            "   модем",
+            "   антенна",
+            "   блок питания",
+            "   автоматические выключатели",
+            "   реле"
     );
 
     public static final List<String> IVK_LIST = List.of(
@@ -179,7 +178,10 @@ public class MonthReportsFiller {
     private static boolean isIik = false;
     private static boolean isOre;
 
-    private static final YearMonth REPORT_PERIOD = YearMonth.of(2026, 10);
+    private static final YearMonth REPORT_PERIOD = YearMonth.of(2026, 11);
+    private static final String REPORT_MONTH_IN_RUSSIAN = REPORT_PERIOD.format(DateTimeFormatter.ofPattern("LLLL", Locale.forLanguageTag("ru-RU"))).toUpperCase();
+    private static final String AD_AZ_PATH_PREFIX = "d:\\YandexDisk\\Отчеты ПТО АСКУЭ\\РРЭ\\" + PRESENT_YEAR + "\\" + REPORT_MONTH_IN_RUSSIAN + "\\АД-АЗ\\";
+
     static int reportRows = 0;
     private static CellStyle commonCellStyle;
     private static XSSFSheet ofLogSheet;
@@ -199,10 +201,10 @@ public class MonthReportsFiller {
         String dbDefectionPath = "d:\\YandexDisk\\ПТО РРЭ РЖД\\ДЕФЕКТАЦИЯ\\БД-Дефектация.xlsx";
         String outputDbDefectionPath = "d:\\YandexDisk\\ПТО РРЭ РЖД\\ДЕФЕКТАЦИЯ\\БД-Дефектация2.xlsx";
         String productRangePath = "d:\\YandexDisk\\ПТО РРЭ РЖД\\ДЕФЕКТАЦИЯ\\Номенклатура KNUM(EM).xlsx";
-        String adAzPathPrefix = "d:\\YandexDisk\\Отчеты ПТО АСКУЭ\\РРЭ\\" + PRESENT_YEAR + "\\" + PRESENT_MONTH_IN_RUSSIAN.toLowerCase() + "\\АД-АЗ\\";
+        String adAzPathPrefix = "d:\\YandexDisk\\Отчеты ПТО АСКУЭ\\РРЭ\\" + PRESENT_YEAR + "\\" + REPORT_MONTH_IN_RUSSIAN.toLowerCase() + "\\АД-АЗ\\";
 
-        String outputFilePathRreReport = "d:\\Downloads\\пто\\month_reports\\" + PRESENT_MONTH_IN_RUSSIAN + "\\filled_month_report_rre.xlsx";
-        String outputFilePathOreReport = "d:\\Downloads\\пто\\month_reports\\" + PRESENT_MONTH_IN_RUSSIAN + "\\filled_month_report_ore.xlsx";
+        String outputFilePathRreReport = "d:\\Downloads\\пто\\month_reports\\" + REPORT_MONTH_IN_RUSSIAN + "\\filled_month_report_rre.xlsx";
+        String outputFilePathOreReport = "d:\\Downloads\\пто\\month_reports\\" + REPORT_MONTH_IN_RUSSIAN + "\\filled_month_report_ore.xlsx";
 //        String output FilePathOfogIr = "d:\\Downloads\\filled_inspection_report.xlsx";
         String outputFilePathAdAz = adAzPathPrefix + /*adAzFileName +*/ ".xlsx";
         String pdfFilePathOFlog = "d:\\Downloads\\пто\\month_reports\\templates\\ОФОЖ.pdf";       // Результирующий файл PDF
@@ -233,8 +235,8 @@ public class MonthReportsFiller {
             setReportSources(monthReportWorkbookOre, dataSheetOre);
             setReportSources(monthReportWorkbookRre, dataSheetRre);
 
-
             // Сохраняем новый файл
+            checkOrCreateDir(" d:\\Downloads\\пто\\month_reports\\" + REPORT_MONTH_IN_RUSSIAN);
             try (FileOutputStream fos = new FileOutputStream(outputFilePathOreReport)) {
                 monthReportWorkbookOre.write(fos);
             }
@@ -323,60 +325,110 @@ public class MonthReportsFiller {
         reportRows = 0;
         actCounter = 0;
 //        isReportsHeaderSet = false;
-//        reportsFilling(dataSheet);
+        reportsFilling(dataSheet);
         otherReportsFilling(ptoSheet, failureStatisticsSheet);
-    }
+    } 
 
     private static void otherReportsFilling(XSSFSheet ptoSheet, XSSFSheet failureStatisticsSheet) {
         ptoReportFilling(ptoSheet);
-//        failureStatisticsReportFilling(failureStatisticsSheet);
+        failureStatisticsReportFilling(failureStatisticsSheet);
     }
 
     private static void failureStatisticsReportFilling(XSSFSheet failureStatisticsSheet) {
-        Workbook wb = failureStatisticsSheet.getWorkbook();
-        int failureStatisticsSheetIndex = wb.getSheetIndex("Статистика отказов");
-        while (reportCount < 1) {
-            fillPtoReport(isOre ? ORE_FAILURE_STATISTICS_LIST : RRE_FAILURE_STATISTICS_LIST, failureStatisticsSheet);
-            XSSFSheet newPtoSheet = failureStatisticsSheet.getWorkbook().cloneSheet(failureStatisticsSheetIndex, "Статистика отказов " + (isIik ? "ИИК" : "ИВКЭ"));
-        }
-        isReportsHeaderSet = false;
-        wb.removeSheetAt(wb.getSheetIndex("ПТО"));
+        fillPtoReport(isOre ? ORE_FAILURE_STATISTICS_LIST : RRE_FAILURE_STATISTICS_LIST, failureStatisticsSheet, 11, true);
     }
 
     private static void ptoReportFilling(XSSFSheet ptoSheet) {
         Workbook wb = ptoSheet.getWorkbook();
-        int ptoSheetIndex = wb.getSheetIndex("ПТО");
+        int templateIndex = wb.getSheetIndex("ПТО");
         if (isOre) {
-
-            while (reportCount < 9) {
-                fillPtoReport(IVK_WORKS, ptoSheet);
-                XSSFSheet newPtoSheet = ptoSheet.getWorkbook().cloneSheet(ptoSheetIndex, "ПТО " + IVK_LIST.get(reportCount - 1));
-                logger.info("Имя листа в методе ptoReportFilling(): {}", newPtoSheet.getSheetName());
+            for (String ivk : IVK_LIST) {
+                XSSFSheet reportSheet = ptoSheet.getWorkbook().cloneSheet(templateIndex, "ПТО " + ivk);
+                fillPtoReport(IVK_WORKS, reportSheet, 7, false);
+//                logger.info("Имя листа в методе ptoReportFilling(): {}", newPtoSheet.getSheetName());
             }
         } else {
+            XSSFSheet iikSheet = ptoSheet.getWorkbook().cloneSheet(templateIndex, "ПТО ИИК");
+            fillPtoReport(IIK_WORKS, iikSheet, 7, false);
 
-            fillPtoReport(IIK_WORKS, ptoSheet);
-            XSSFSheet newPtoSheet = ptoSheet.getWorkbook().cloneSheet(ptoSheetIndex, "ПТО " + (isIik ? "ИИК" : "ИВКЭ"));
-            fillPtoReport(IVKE_WORKS, ptoSheet);
-            logger.info("Имя листа в методе ptoReportFilling(): {}", newPtoSheet.getSheetName());
+            XSSFSheet ivkeSheet = ptoSheet.getWorkbook().cloneSheet(templateIndex, "ПТО ИВКЭ");
+            fillPtoReport(IVKE_WORKS, ivkeSheet, 7, false);
+//                logger.info("Имя листа в методе ptoReportFilling(): {}", iikSheet.getSheetName());
         }
         reportCount = 0;
         isIik = false;
         wb.removeSheetAt(wb.getSheetIndex("ПТО"));
     }
 
-    private static void fillPtoReport(List<String> workList, XSSFSheet newPtoSheet) {
-        logger.info("Имя листа в методе fillPtoReport(): {}", newPtoSheet.getSheetName());
-        if (!isReportsHeaderSet) setReportsHeader(newPtoSheet);
-        for (int i = 1; i < workList.size(); i++) {
-            String[] strings = workList.get(i - 1).split("_", -1);
-            newPtoSheet.shiftRows(ptoReportInsertPosition, newPtoSheet.getLastRowNum(), 1);
-            Row lastReportRow = configChangesReport.createRow(ptoReportInsertPosition++);
-            lastReportRow.createCell(0).setCellValue(i);
-            lastReportRow.createCell(1).setCellValue(strings[0]);
-            lastReportRow.createCell(2).setCellValue(strings[1]);
-            lastReportRow.createCell(4).setCellValue(strings[2]);
+    private static void fillPtoReport(List<String> workList, XSSFSheet reportSheet, int reportInsertPosition, boolean isStatisticsReport) {
+//        logger.info("Имя листа в методе fillPtoReport(): {}", reportSheet.getSheetName());
+        if (!isReportsHeaderSet) setReportsHeader(reportSheet);
+        Workbook wb = reportSheet.getWorkbook();
+
+        CellStyle leftStyle = wb.createCellStyle();
+        leftStyle.cloneStyleFrom(commonCellStyle);
+        leftStyle.setWrapText(true);
+
+        CellStyle centerStyle = wb.createCellStyle();
+        centerStyle.cloneStyleFrom(commonCellStyle);
+        centerStyle.setAlignment(HorizontalAlignment.CENTER);
+        centerStyle.setWrapText(true);
+
+        CellStyle boldStyle = createBoldStyle(wb, commonCellStyle);
+        boldStyle.setWrapText(true);
+        int counter = 0;
+
+        // Сдвигаем существующие строки один раз
+        int rowsToInsert = workList.size();
+        int lastRow = reportSheet.getLastRowNum();
+
+        if (lastRow >= reportInsertPosition) {
+            reportSheet.shiftRows(
+                    reportInsertPosition,
+                    lastRow,
+                    rowsToInsert
+            );
         }
+        boolean isQuarterMonth = REPORT_PERIOD.getMonthValue() % 3 == 0;
+
+        for (int i = 0; i < workList.size(); i++) {
+            String[] strings = workList.get(i).split("_", -1);
+            boolean isSectionHeader = isSectionHeader(strings);
+
+            Row lastReportRow = reportSheet.createRow(reportInsertPosition + i);
+
+            for (int j = 0; j < strings.length; j++) {
+
+                int columnIndex = isStatisticsReport
+                        ? j
+                        : j + 1;
+
+                Cell c = lastReportRow.createCell(columnIndex);
+                if ((isQuarterMonth && j == 1 && !isSectionHeader)) {
+                    c.setCellValue("Выполнено");
+                } else {
+                    c.setCellValue(strings[j]);
+                }
+                if (isSectionHeader) {
+                    c.setCellStyle(boldStyle);
+                    c.getCellStyle().setWrapText(true);
+                } else {
+                    c.setCellStyle(
+                            j > 0 ? centerStyle : leftStyle);
+                }
+            }
+            if (!isStatisticsReport) {
+                Cell c = lastReportRow.createCell(0);
+                if (isSectionHeader) {
+                    counter = 0;
+                } else {
+                    c.setCellValue(++counter);
+                    c.setCellStyle(leftStyle);
+                }
+            }
+        }
+
+        reportSheet.setFitToPage(true);
         isReportsHeaderSet = false;
     }
 
@@ -437,6 +489,20 @@ public class MonthReportsFiller {
         isReportsHeaderSet = false;
     }
 
+    private static boolean isSectionHeader(String[] values) {
+
+        if (values.length == 0 || !values[0].endsWith(":")) {
+            return false;
+        }
+
+        for (int i = 1; i < values.length; i++) {
+            if (!values[i].isEmpty()) {
+                return false;
+            }
+        }
+
+        return true;
+    }
 
     private static boolean isReportDate(LocalDate date) {
         return date != null
@@ -476,12 +542,6 @@ public class MonthReportsFiller {
         }
     }
 
-    private static String returnPtoOrString(String string) {
-        return string != null
-                && configurationChanges.stream()
-                .anyMatch(change -> string.toLowerCase(Locale.ROOT)
-                        .contains(change.toLowerCase(Locale.ROOT)));
-    }
 
     private static void doChangingEquipmentProcedure(Row row, LocalDate localDate, String faultReason) {
         String dbDefectionRowDataString = createDbDefectionRowDataStringRre(row, localDate, faultReason);
@@ -735,10 +795,11 @@ public class MonthReportsFiller {
     }
 
     private static void setReportsHeader(Sheet sheet) {
-        logger.info("Имя листа в методе setReportsHeader(): {}", sheet.getSheetName());
+//        logger.info("Имя листа в методе setReportsHeader(): {}", sheet.getSheetName());
         String prefix = switch (sheet.getSheetName()) {
-            case "ПТО" -> "Отчет о выполнении ПТО АИИС КУЭ";
-            case "Статистика отказов" -> "Статистика отказов оборудования, входящего в состав АИИС КУЭ";
+            case String sheetName when sheetName.contains("ПТО") -> "Отчет о выполнении ПТО АИИС КУЭ";
+            case String sheetName when sheetName.contains("Статистика отказов") ->
+                    "Статистика отказов оборудования, входящего в состав АИИС КУЭ";
             case "ПТК" -> "Отчет об изменении конфигурации ПТК АИИС КУЭ";
             case "ОФОЖ" -> "Оперативный журнал учета отказов АИИС КУЭ ОАО \"РЖД\"\n" +
                     "Западно-Сибирская железная дорога";
@@ -748,27 +809,33 @@ public class MonthReportsFiller {
 
 
         String suffix = switch (sheet.getSheetName()) {
-            case "ПТО" -> "уровня " + (isOre ? "регионального ИВК " : isIik ? "ИИК" : "ИВКЭ") + String.format(
-                    " в границах ЗСЖД %s за %s %s",
-                    isOre ? IVK_LIST.get(reportCount++) : "",
-                    PRESENT_MONTH_IN_RUSSIAN.toLowerCase(),
+            case String sheetName when sheetName.contains("ПТО") -> "уровня "
+                    + (isOre ? "регионального ИВК " : isIik ? "ИИК" : "ИВКЭ")
+                    + String.format(
+                    " в границах ЗСЖД %s\nза %s %s",
+                    isOre ? "(" + IVK_LIST.get(reportCount++) + ")" : "",
+                    REPORT_MONTH_IN_RUSSIAN.toLowerCase(),
                     PRESENT_YEAR);
-            case "ПТК" -> String.format(" за %s %s", PRESENT_MONTH_IN_RUSSIAN.toLowerCase(),
+            case "ПТК" -> String.format(" за %s %s", REPORT_MONTH_IN_RUSSIAN.toLowerCase(),
                     PRESENT_YEAR);
             case "ОФОЖ" -> "";
-            case "Статистика отказов" -> " в рамках оперативно-технического обслуживания (ОТО)";
-            case "Акт осмотра ИИК-ИВКЭ" ->
-                    "№ " + PRESENT_MONTH_IN_RUSSIAN.toLowerCase() + " от " + TODAY.with(TemporalAdjusters.lastDayOfMonth())
-                            .format(DATE_FORMATTER_DDMMMYYYY);
+            case String sheetName when sheetName.contains("Статистика отказов") ->
+                    " в рамках оперативно-технического обслуживания (ОТО)";
+            case "Акт осмотра ИИК-ИВКЭ" -> "№ " + REPORT_PERIOD.getMonthValue() + " от " + REPORT_PERIOD.atEndOfMonth()
+                    .format(DATE_FORMATTER_DDMMMYYYY);
+//                    "№ " + REPORT_PERIOD.getMonthValue() + " от " + REPORT_PERIOD.with(TemporalAdjusters.lastDayOfMonth())
+//                            .format(DATE_FORMATTER_DDMMMYYYY);
+
             default -> throw new IllegalStateException("Unexpected value: " + sheet.getSheetName());
         };
-
-        sheet.getRow(4).getCell(0).setCellValue(String.format(
+        Cell c = sheet.getRow(4).getCell(0);
+        c.setCellValue(String.format(
                 "%s %s ОАО \"РЖД\" %s",
                 prefix,
                 isOre ? "ОРЭ" : "РРЭ",
                 suffix
         ));
+        c.getCellStyle().setWrapText(true);
         isReportsHeaderSet = true;
         if (!isOre) isIik = true;
     }
@@ -847,7 +914,6 @@ public class MonthReportsFiller {
     }
 
     private static void writeRowData(Row targetRow, String[] data) {
-
 
         for (int i = 0; i < data.length; i++) {
             Cell targetCell = targetRow.createCell(i);
@@ -969,6 +1035,32 @@ public class MonthReportsFiller {
         simpleCellStyle.setBorderTop(BorderStyle.THIN);
         simpleCellStyle.setVerticalAlignment(VerticalAlignment.CENTER);
         return simpleCellStyle;
+    }
+
+    private static CellStyle createBoldStyle(
+            Workbook wb,
+            CellStyle baseStyle) {
+
+        CellStyle boldStyle = wb.createCellStyle();
+        boldStyle.cloneStyleFrom(baseStyle);
+
+        Font sourceFont = wb.getFontAt(baseStyle.getFontIndex());
+
+        Font boldFont = wb.createFont();
+
+        boldFont.setFontName(sourceFont.getFontName());
+        boldFont.setFontHeight(sourceFont.getFontHeight());
+        boldFont.setItalic(sourceFont.getItalic());
+        boldFont.setStrikeout(sourceFont.getStrikeout());
+        boldFont.setColor(sourceFont.getColor());
+        boldFont.setTypeOffset(sourceFont.getTypeOffset());
+        boldFont.setUnderline(sourceFont.getUnderline());
+        boldFont.setCharSet(sourceFont.getCharSet());
+        boldFont.setBold(true);
+
+        boldStyle.setFont(boldFont);
+
+        return boldStyle;
     }
 
     public static LocalDate subtractRandomDays(LocalDate date) {
