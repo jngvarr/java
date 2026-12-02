@@ -327,7 +327,7 @@ public class MonthReportsFiller {
 //        isReportsHeaderSet = false;
         reportsFilling(dataSheet);
         otherReportsFilling(ptoSheet, failureStatisticsSheet);
-    } 
+    }
 
     private static void otherReportsFilling(XSSFSheet ptoSheet, XSSFSheet failureStatisticsSheet) {
         ptoReportFilling(ptoSheet);
@@ -434,7 +434,10 @@ public class MonthReportsFiller {
 
 
     private static void reportsFilling(XSSFSheet dataSheet) {
-        if (!isReportsHeaderSet) setReportsHeader(iReportSheet);
+        if (!isReportsHeaderSet) {
+            setReportsHeader(iReportSheet);
+            setReportsHeader(configChangesReport);
+        }
         for (Row row : dataSheet) {
             Cell faultReasonCell = row.getCell(findColumnIndex(dataSheet, FAULT_REASON, 0));
 
@@ -472,7 +475,7 @@ public class MonthReportsFiller {
         Sheet sheet = row.getSheet();
         String changesDescription = getCellStringValue(row.getCell(findColumnIndex(row.getSheet(), IMPLEMENTOR_COMMENTS, 0)));
 
-        if (!isReportsHeaderSet) setReportsHeader(iReportSheet);
+//        if (!isReportsHeaderSet) setReportsHeader(iReportSheet);
 
         configChangesReport.shiftRows(configReportInsertPosition, configChangesReport.getLastRowNum(), 1);
 
@@ -486,7 +489,7 @@ public class MonthReportsFiller {
         for (Cell c : lastReportRow) {
             c.setCellStyle(commonCellStyle);
         }
-        isReportsHeaderSet = false;
+//        isReportsHeaderSet = false;
     }
 
     private static boolean isSectionHeader(String[] values) {
@@ -545,6 +548,7 @@ public class MonthReportsFiller {
 
     private static void doChangingEquipmentProcedure(Row row, LocalDate localDate, String faultReason) {
         String dbDefectionRowDataString = createDbDefectionRowDataStringRre(row, localDate, faultReason);
+        addFaultStatisticsReportData(dbDefectionRowDataString);
         fillBdDefection(dbDefectionRowDataString, defectionDbSheet);        // заполнение БД дефектации
         createDefectionAct(dbDefectionRowDataString); // создание актов дефектации
     }
@@ -644,6 +648,55 @@ public class MonthReportsFiller {
         }
     }
 
+    private static void addFaultStatisticsReportData(String dbDefectionRowDataString) {
+        String[] data = dbDefectionRowDataString.split("_", -1);
+        Map<String, Map<String, Integer>> faults = new HashMap<>();
+//        faults.put(data[5] + " " + data[6], )
+    }
+
+    public static final Map<String, List<String>> EQUIPMENT_TYPES = Map.ofEntries(
+            Map.entry("счётчик 1ф", List.of("KNUM-1021", "EM-1021")),
+            Map.entry("счётчик 3ф", List.of("KNUM-1023", "EM-1023")),
+            Map.entry("счётчик 3фт", List.of("KNUM-2023", "EM-2023")),
+
+            Map.entry("Концентратор", List.of("78704")),
+
+            Map.entry("счётчик EA", List.of("EA02RAL-P1B-3",
+                    "EA02RAL-P3B-4",
+                    "EA02RALX-P3B-4",
+                    "EA02RL-P1B-3",
+                    "EA02RL-P2B-4",
+                    "EA05RAL-B-3",
+                    "EA05RAL-B-4",
+                    "EA05RAL-P1B-3",
+                    "EA05RAL-P1B-4",
+                    "EA05RL-B-3",
+                    "EA05RL-P1B-3",
+                    "EA05RL-P1B-4",
+                    "EA05RL-P2B-3")),
+
+            Map.entry("cчетчик A18xx", List.of("A1802RАLQ-P4GB-DW-4",
+                    "A1802RAL-P4G-DW-3",
+                    "A1802RALXQ-P4GB-DW-4",
+                    "A1802RAL-P4GB-DW-4",
+                    "A1802RL-P4G-DW-3",
+                    "A1805RAL-P4GB-DW-4",
+                    "A1805RAL-P4GB-DW-3",
+                    "A1805RALXQ-P4GB-DW-4",
+                    "A1805RALQ-P4GB-DW-4",
+                    "A1805RL-P4G-DW-4"
+            )),
+            Map.entry("cчетчик типа СЭТ", List.of("СЭТ-4ТМ.03",
+                    "СЭТ-4ТМ.03.04",
+                    "СЭТ-4ТМ.03.01",
+                    "СЭТ-4ТМ.03М",
+                    "СЭТ-4ТМ.03М.01",
+                    "СЭТ-4ТМ.03М.03М"
+            )),
+
+            Map.entry("шлюз-концентратор", List.of("ШК-Горизонт")),
+            Map.entry("модем", List.of("ETM9300-1", "ETM9350-1"))
+    );
     private static final Map<String, String> EQUIPMENT_TYPE = Map.of(
             "концентратор", "Концентратор",
             "счетчик", "Электросчётчик",
@@ -812,17 +865,21 @@ public class MonthReportsFiller {
             case String sheetName when sheetName.contains("ПТО") -> "уровня "
                     + (isOre ? "регионального ИВК " : isIik ? "ИИК" : "ИВКЭ")
                     + String.format(
-                    " в границах ЗСЖД %s\nза %s %s",
+                    " в границах ЗСЖД %s\nза %s %sг.",
                     isOre ? "(" + IVK_LIST.get(reportCount++) + ")" : "",
                     REPORT_MONTH_IN_RUSSIAN.toLowerCase(),
                     PRESENT_YEAR);
-            case "ПТК" -> String.format(" за %s %s", REPORT_MONTH_IN_RUSSIAN.toLowerCase(),
+            case "ПТК" -> String.format(" за %s %sг.", REPORT_MONTH_IN_RUSSIAN.toLowerCase(),
                     PRESENT_YEAR);
             case "ОФОЖ" -> "";
-            case String sheetName when sheetName.contains("Статистика отказов") ->
-                    " в рамках оперативно-технического обслуживания (ОТО)";
-            case "Акт осмотра ИИК-ИВКЭ" -> "№ " + REPORT_PERIOD.getMonthValue() + " от " + REPORT_PERIOD.atEndOfMonth()
-                    .format(DATE_FORMATTER_DDMMMYYYY);
+            case String sheetName when sheetName.contains("Статистика отказов") -> {
+                sheet.getRow(4).getCell(0)
+                        .setCellValue(REPORT_MONTH_IN_RUSSIAN.toLowerCase() + " " + PRESENT_YEAR);
+
+                yield " в рамках оперативно-технического обслуживания (ОТО)";
+            }
+            case "Акт осмотра ИИК-ИВКЭ" ->
+                    String.format("№ %s от %sг.", REPORT_PERIOD.getMonthValue(), REPORT_PERIOD.atEndOfMonth().format(DATE_FORMATTER_DDMMMYYYY));
 //                    "№ " + REPORT_PERIOD.getMonthValue() + " от " + REPORT_PERIOD.with(TemporalAdjusters.lastDayOfMonth())
 //                            .format(DATE_FORMATTER_DDMMMYYYY);
 
